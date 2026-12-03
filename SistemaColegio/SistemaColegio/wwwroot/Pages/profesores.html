@@ -1,0 +1,436 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sistema Colegio - Profesores</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container-fluid">
+
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-mortarboard-fill"></i>
+                Sistema Colegio
+            </span>
+
+            <div class="d-flex align-items-center">
+
+                <span id="nombreUsuario"
+                      class="text-white me-3">
+                </span>
+
+                <button id="btnCerrarSesion"
+                        class="btn btn-light">
+
+                    <i class="bi bi-box-arrow-right"></i>
+                    Cerrar Sesión
+
+                </button>
+
+            </div>
+
+        </div>
+    </nav>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+
+    <main class="container-fluid container-lg mt-4 mb-5">
+
+        <div class="card shadow">
+
+            <div class="card-body">
+
+                <!-- ENCABEZADO -->
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+
+                    <h2 class="mb-0">
+                        <i class="bi bi-person-workspace"></i>
+                        Administración de Profesores
+                    </h2>
+
+                    <button id="btnNuevoProfesor"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-person-plus-fill"></i>
+                        Nuevo Profesor
+
+                    </button>
+
+                </div>
+
+
+                <!-- MENSAJE GENERAL -->
+
+                <div id="mensaje"
+                     class="alert d-none"
+                     role="alert">
+                </div>
+
+
+                <!-- TABLA -->
+
+                <div class="table-responsive">
+
+                    <table class="table table-striped table-hover align-middle">
+
+                        <thead class="table-primary">
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre completo</th>
+                                <th>Cédula</th>
+                                <th>Especialidad</th>
+                                <th>Usuario / Login</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="tablaProfesores">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- MODAL NUEVO / EDITAR PROFESOR -->
+
+    <div class="modal fade"
+         id="modalProfesor"
+         tabindex="-1"
+         aria-labelledby="modalProfesorLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+
+            <div class="modal-content">
+
+                <!-- ENCABEZADO DEL MODAL -->
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title"
+                        id="modalProfesorLabel">
+
+                        <i class="bi bi-person-workspace"></i>
+
+                        <span id="tituloModalProfesor">
+                            Nuevo Profesor
+                        </span>
+
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+
+                <!-- CUERPO DEL MODAL -->
+
+                <div class="modal-body">
+
+                    <div id="mensajeFormulario"
+                         class="alert d-none"
+                         role="alert">
+                    </div>
+
+
+                    <form id="formProfesor">
+
+                        <div class="row">
+
+                            <!-- NOMBRES -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="nombres"
+                                       class="form-label">
+                                    Nombres
+                                </label>
+
+                                <input type="text"
+                                       id="nombres"
+                                       class="form-control"
+                                       maxlength="100"
+                                       placeholder="Ingrese los nombres"
+                                       required>
+
+                            </div>
+
+
+                            <!-- APELLIDOS -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="apellidos"
+                                       class="form-label">
+                                    Apellidos
+                                </label>
+
+                                <input type="text"
+                                       id="apellidos"
+                                       class="form-control"
+                                       maxlength="100"
+                                       placeholder="Ingrese los apellidos"
+                                       required>
+
+                            </div>
+
+
+                            <!-- FECHA DE NACIMIENTO -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="fechaNacimiento"
+                                       class="form-label">
+                                    Fecha de nacimiento
+                                </label>
+
+                                <input type="date"
+                                       id="fechaNacimiento"
+                                       class="form-control"
+                                       required>
+
+                            </div>
+
+
+                            <!-- TELÉFONO -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="telefono"
+                                       class="form-label">
+                                    Teléfono
+                                </label>
+
+                                <input type="text"
+                                       id="telefono"
+                                       class="form-control"
+                                       maxlength="30"
+                                       placeholder="Ingrese el teléfono">
+
+                            </div>
+
+
+                            <!-- DIRECCIÓN -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="direccion"
+                                       class="form-label">
+                                    Dirección
+                                </label>
+
+                                <input type="text"
+                                       id="direccion"
+                                       class="form-control"
+                                       maxlength="250"
+                                       placeholder="Ingrese la dirección">
+
+                            </div>
+
+
+                            <!-- CORREO -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="correo"
+                                       class="form-label">
+                                    Correo electrónico
+                                </label>
+
+                                <input type="email"
+                                       id="correo"
+                                       class="form-control"
+                                       maxlength="150"
+                                       placeholder="Ingrese el correo">
+
+                            </div>
+
+
+                            <!-- CÉDULA -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="cedula"
+                                       class="form-label">
+                                    Cédula
+                                </label>
+
+                                <input type="text"
+                                       id="cedula"
+                                       class="form-control"
+                                       maxlength="20"
+                                       placeholder="Ingrese la cédula"
+                                       required>
+
+                            </div>
+
+
+                            <!-- ESPECIALIDAD -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="especialidad"
+                                       class="form-label">
+                                    Especialidad
+                                </label>
+
+                                <input type="text"
+                                       id="especialidad"
+                                       class="form-control"
+                                       maxlength="150"
+                                       placeholder="Ingrese la especialidad"
+                                       required>
+
+                            </div>
+
+
+                            <!-- NOMBRE DE USUARIO -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="nombreUsuarioNuevo"
+                                       class="form-label">
+                                    Usuario / Login
+                                </label>
+
+                                <input type="text"
+                                       id="nombreUsuarioNuevo"
+                                       class="form-control"
+                                       maxlength="100"
+                                       placeholder="Usuario para iniciar sesión"
+                                       required>
+
+                                <div id="ayudaNombreUsuario"
+                                     class="form-text">
+                                    Se utilizará para iniciar sesión.
+                                </div>
+
+                            </div>
+
+
+                            <!-- CONTRASEÑA INICIAL -->
+
+                            <div class="col-md-6 mb-3"
+                                 id="contenedorPassword">
+
+                                <label for="password"
+                                       class="form-label">
+                                    Contraseña inicial
+                                </label>
+
+                                <input type="password"
+                                       id="password"
+                                       class="form-control"
+                                       minlength="6"
+                                       autocomplete="new-password"
+                                       placeholder="Ingrese la contraseña">
+
+                                <div class="form-text">
+                                    Debe tener al menos 6 caracteres.
+                                </div>
+
+                            </div>
+
+
+                            <!-- ESTADO -->
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="activo"
+                                       class="form-label">
+                                    Estado
+                                </label>
+
+                                <select id="activo"
+                                        class="form-select"
+                                        required>
+
+                                    <option value="1">
+                                        Activo
+                                    </option>
+
+                                    <option value="0">
+                                        Inactivo
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- PIE DEL MODAL -->
+
+                <div class="modal-footer">
+
+                    <button type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+
+                        <i class="bi bi-x-circle"></i>
+                        Cancelar
+
+                    </button>
+
+                    <button type="submit"
+                            id="btnGuardarProfesor"
+                            form="formProfesor"
+                            class="btn btn-primary">
+
+                        <i class="bi bi-save"></i>
+                        Guardar Profesor
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BOOTSTRAP JS -->
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- JAVASCRIPT DEL MÓDULO -->
+
+    <script src="../js/profesores.js"></script>
+
+</body>
+</html>

@@ -236,11 +236,11 @@ namespace Infraestructure.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
 
-            // Evaluation -> SubPeriod
+            // Evaluation -> Month
             modelBuilder.Entity<Evaluation>()
-                .HasOne(x => x.SubPeriod)
+                .HasOne(x => x.Month)
                 .WithMany()
-                .HasForeignKey(x => x.IdSubPeriodo)
+                .HasForeignKey(x => x.IdMes)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Session>()
@@ -248,13 +248,7 @@ namespace Infraestructure.Data
                 .WithMany(x => x.Sessions)
                 .HasForeignKey(x => x.IdCurso)
                 .OnDelete(DeleteBehavior.Restrict);
-
-            // Student -> SessionPeriod
-            modelBuilder.Entity<Estudent>()
-                .HasOne(x => x.SessionPeriod)
-                .WithMany()
-                .HasForeignKey(x => x.IdSessionPeriod)
-                .OnDelete(DeleteBehavior.Restrict);
+            
 
             // Student -> SessionPeriod
             modelBuilder.Entity<Estudent>()
@@ -288,6 +282,38 @@ namespace Infraestructure.Data
                     x.IdPeriodo
                 })
                 .IsUnique();
+
+            // Grade -> Estudent
+            modelBuilder.Entity<Grade>()
+                .HasOne(x => x.Estudent)
+                .WithMany()
+                .HasForeignKey(x => x.IdEstudiante)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Grade -> Subject
+            modelBuilder.Entity<Grade>()
+                .HasOne(x => x.Subject)
+                .WithMany()
+                .HasForeignKey(x => x.IdMateria)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Grade -> AcademicMonth
+            modelBuilder.Entity<Grade>()
+                .HasOne(x => x.AcademicMonth)
+                .WithMany()
+                .HasForeignKey(x => x.IdMesAcademico)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // No permitir dos notas del mismo estudiante,
+            // materia y mes académico
+            modelBuilder.Entity<Grade>()
+                .HasIndex(x => new
+                {
+                    x.IdEstudiante,
+                    x.IdMateria,
+                    x.IdMesAcademico
+                })
+                .IsUnique();
         }
         public DbSet<Person> Persons { get; set; }
         public DbSet<CDUser> Users { get; set; }
@@ -307,7 +333,6 @@ namespace Infraestructure.Data
         public DbSet<CourseSubject> CourseSubjects { get; set; }
         public DbSet<Evaluation> Evaluations { get; set; }
         public DbSet<EstudentAcademicPeriod> EstudentAcademicPeriods { get; set; }
-
-
+        public DbSet<Grade> Grades { get; set; }
     }
 }

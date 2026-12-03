@@ -9,7 +9,7 @@ namespace Application.Evaluacion.DTOs
         public int IdEvaluacion { get; set; }
         public int IdEstudiante { get; set; }
         public int IdAsignacionDocente { get; set; }
-        public int IdSubPeriodo { get; set; }
+        public int IdMes { get; set; }
         public decimal Asistencia { get; set; }
         public decimal Tarea { get; set; }
         public decimal Cuaderno { get; set; }

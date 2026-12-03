@@ -10,10 +10,11 @@ namespace Application.Usuario
     {
         Task<UserDto> AddUser(CreateUserDto user);
         Task<List<UserDto>> GetAllUser();
-        Task<UserDto> GetUserById(int idPersona);
-        Task<UserDto> UpdateUser(int idPersona, UserDto user);
-        Task<UserDto> DeleteUser(int idPersona);
+        Task<UserDto> GetUserById(int idUsuario);
+        Task<UserDto> UpdateUser(int idUsuario, UserDto user);
+        Task<UserDto> DeleteUser(int idUsuario);
         Task<List<UserDto>> GetUserNotDeleted();
         Task<bool> ChangePassword(int idUsuario, ChangePasswordDto passwordDto);
+        Task<bool> AdminChangePassword( int idUsuario, AdminChangePasswordDto passwordDto);
     }
 }

@@ -2,7 +2,8 @@
 
     event.preventDefault();
 
-    const nombreUsuario = document.getElementById("nombreUsuario").value;
+    const nombreUsuario = document.getElementById("nombreUsuario").value.trim();
+
     const password = document.getElementById("password").value;
 
     const mensajeError = document.getElementById("mensajeError");
@@ -24,7 +25,6 @@
                 nombreUsuario: nombreUsuario,
                 password: password
             })
-
         });
 
         if (response.ok) {
@@ -33,9 +33,17 @@
 
             console.log("Login exitoso:", usuario);
 
-            // Por ahora solamente mostramos la información
-            // para comprobar que la autenticación funciona.
-            alert(`Bienvenido ${ usuario.nombres } ${ usuario.apellidos } `);
+            // Guardar el token JWT
+            localStorage.setItem("token", usuario.token);
+
+            // Guardar la información del usuario
+            localStorage.setItem(
+                "usuario",
+                JSON.stringify(usuario)
+            );
+
+            // Ir a la pantalla principal
+            window.location.href = "/pages/index.html";
 
         }
         else if (response.status === 401) {
@@ -43,7 +51,8 @@
             const error = await response.json();
 
             mensajeError.textContent =
-                error.mensaje || "Usuario o contraseña incorrectos.";
+                error.mensaje ||
+                "Usuario o contraseña incorrectos.";
 
             mensajeError.classList.remove("d-none");
 
@@ -61,10 +70,10 @@
 
         console.error("Error:", error);
 
-        mensajeError.textContent = "No se pudo conectar con el servidor.";
+        mensajeError.textContent =
+            "No se pudo conectar con el servidor.";
 
         mensajeError.classList.remove("d-none");
     }
 
 });
-

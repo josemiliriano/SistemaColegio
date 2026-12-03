@@ -27,9 +27,9 @@ namespace Application.Profesor
             _context = context;
         }
 
-        public async Task<ProfesorDto> AddProfessor(CreateProfesorDto professor)
+        public async Task<ProfesorDto> AddProfessor(
+            CreateProfesorDto professor)
         {
-            // Validar cédula
             var professors = await _professorRepository.GetAll();
 
             var cedulaExists = professors.Any(p =>
@@ -38,10 +38,10 @@ namespace Application.Profesor
 
             if (cedulaExists)
             {
-                throw new Exception("La cédula ya está registrada.");
+                throw new Exception(
+                    "La cédula ya está registrada.");
             }
 
-            // Validar nombre de usuario
             var users = await _userRepository.GetAll();
 
             var userExists = users.Any(u =>
@@ -50,10 +50,10 @@ namespace Application.Profesor
 
             if (userExists)
             {
-                throw new Exception("El nombre de usuario ya existe.");
+                throw new Exception(
+                    "El nombre de usuario ya existe.");
             }
 
-            // Buscar rol Profesor
             var roles = await _roleRepository.GetAll();
 
             var role = roles.FirstOrDefault(r =>
@@ -63,15 +63,15 @@ namespace Application.Profesor
 
             if (role == null)
             {
-                throw new Exception("No existe el rol Profesor.");
+                throw new Exception(
+                    "No existe el rol Profesor activo.");
             }
 
-            // Iniciar transacción
-            await using var transaction = await _context.BeginTransactionAsync();
+            await using var transaction =
+                await _context.BeginTransactionAsync();
 
             try
             {
-                // Crear Person
                 var person = new Person
                 {
                     Nombres = professor.Nombres,
@@ -84,59 +84,47 @@ namespace Application.Profesor
 
                 await _personRepository.Add(person);
 
-                // Crear Professor
                 var newProfessor = new Professor
                 {
                     Persona = person,
                     Cedula = professor.Cedula,
-                    Especialidad = professor.Especialidad,
-                    Activo = professor.Activo,
-                    IsDelete = '0'
+                    Especialidad = professor.Especialidad                    
                 };
 
                 await _professorRepository.Add(newProfessor);
 
-                // Crear User
                 var newUser = new CDUser
                 {
                     Persona = person,
                     IdRol = role.IdRol,
                     NombreUsuario = professor.NombreUsuario,
-                    Password = BCrypt.Net.BCrypt.HashPassword(professor.Password),
-                    Activo = professor.Activo,
-                    IsDelete = '0'
+                    Password = BCrypt.Net.BCrypt.HashPassword(professor.Password)
+                   
                 };
 
                 await _userRepository.Add(newUser);
 
-                // Guardar todas las operaciones
                 await _context.SaveChangesAsync();
-
-                // Confirmar transacción
                 await transaction.CommitAsync();
 
-                // Retornar DTO
                 return new ProfesorDto
                 {
+                    IdProfesor = newProfessor.IdProfesor,
                     Nombres = person.Nombres,
                     Apellidos = person.Apellidos,
                     FechaNacimiento = person.FechaNacimiento,
                     Telefono = person.Telefono,
                     Direccion = person.Direccion,
                     Correo = person.Correo,
-
                     Cedula = newProfessor.Cedula,
                     Especialidad = newProfessor.Especialidad,
                     Activo = newProfessor.Activo,
-
                     NombreUsuario = newUser.NombreUsuario
                 };
             }
             catch
             {
-                // Deshacer todas las operaciones
                 await transaction.RollbackAsync();
-
                 throw;
             }
         }
@@ -146,51 +134,73 @@ namespace Application.Profesor
             var professors = await _professorRepository.GetAllInclude(
                 p => p.Persona);
 
+            var users = await _userRepository.GetAll();
+
             return professors
                 .Where(p => p.IsDelete == '0')
-                .Select(p => new ProfesorDto
+                .Select(p =>
                 {
-                    Nombres = p.Persona.Nombres,
-                    Apellidos = p.Persona.Apellidos,
-                    FechaNacimiento = p.Persona.FechaNacimiento,
-                    Telefono = p.Persona.Telefono,
-                    Direccion = p.Persona.Direccion,
-                    Correo = p.Persona.Correo,
+                    var user = users.FirstOrDefault(u =>
+                        u.IdPersona == p.IdPersona &&
+                        u.IsDelete == '0');
 
-                    Cedula = p.Cedula,
-                    Especialidad = p.Especialidad,
-                    Activo = p.Activo
+                    return new ProfesorDto
+                    {
+                        IdProfesor = p.IdProfesor,
+                        Nombres = p.Persona.Nombres,
+                        Apellidos = p.Persona.Apellidos,
+                        FechaNacimiento = p.Persona.FechaNacimiento,
+                        Telefono = p.Persona.Telefono,
+                        Direccion = p.Persona.Direccion,
+                        Correo = p.Persona.Correo,
+                        Cedula = p.Cedula,
+                        Especialidad = p.Especialidad,
+                        Activo = p.Activo,
+                        NombreUsuario = user?.NombreUsuario
+                    };
                 })
                 .ToList();
         }
 
         public async Task<ProfesorDto> GetProfessorById(int idProfesor)
         {
-            var professors = await _professorRepository.GetAllInclude(p => p.Persona);
+            var professors = await _professorRepository.GetAllInclude(
+                p => p.Persona);
 
-            var professor = professors.FirstOrDefault(p => p.IdProfesor == idProfesor && p.IsDelete == '0');
+            var professor = professors.FirstOrDefault(p =>
+                p.IdProfesor == idProfesor &&
+                p.IsDelete == '0');
 
             if (professor == null)
             {
                 return null;
             }
 
+            var users = await _userRepository.GetAll();
+
+            var user = users.FirstOrDefault(u =>
+                u.IdPersona == professor.IdPersona &&
+                u.IsDelete == '0');
+
             return new ProfesorDto
             {
+                IdProfesor = professor.IdProfesor,
                 Nombres = professor.Persona.Nombres,
                 Apellidos = professor.Persona.Apellidos,
                 FechaNacimiento = professor.Persona.FechaNacimiento,
                 Telefono = professor.Persona.Telefono,
                 Direccion = professor.Persona.Direccion,
                 Correo = professor.Persona.Correo,
-
                 Cedula = professor.Cedula,
                 Especialidad = professor.Especialidad,
-                Activo = professor.Activo
+                Activo = professor.Activo,
+                NombreUsuario = user?.NombreUsuario
             };
         }
 
-        public async Task<ProfesorDto> UpdateProfessor(int idProfesor, ProfesorDto professor)
+        public async Task<ProfesorDto> UpdateProfessor(
+            int idProfesor,
+            ProfesorDto professor)
         {
             var professors = await _professorRepository.GetAllInclude(
                 p => p.Persona);
@@ -204,7 +214,6 @@ namespace Application.Profesor
                 return null;
             }
 
-            // Validar cédula duplicada
             var cedulaExists = professors.Any(p =>
                 p.IdProfesor != idProfesor &&
                 p.Cedula == professor.Cedula &&
@@ -212,56 +221,65 @@ namespace Application.Profesor
 
             if (cedulaExists)
             {
-                throw new Exception("La cédula ya está registrada.");
+                throw new Exception(
+                    "La cédula ya está registrada.");
             }
 
-            // Iniciar transacción
-            await using var transaction = await _context.BeginTransactionAsync();
+            await using var transaction =
+                await _context.BeginTransactionAsync();
 
             try
             {
-                // Actualizar datos de Person
-                existingProfessor.Persona.Nombres = professor.Nombres;
-                existingProfessor.Persona.Apellidos = professor.Apellidos;
-                existingProfessor.Persona.FechaNacimiento = professor.FechaNacimiento;
-                existingProfessor.Persona.Telefono = professor.Telefono;
+                existingProfessor.Persona.Nombres =
+                    professor.Nombres;
+
+                existingProfessor.Persona.Apellidos =
+                    professor.Apellidos;
+
+                existingProfessor.Persona.FechaNacimiento =
+                    professor.FechaNacimiento;
+
+                existingProfessor.Persona.Telefono =
+                    professor.Telefono;
+
                 existingProfessor.Persona.Direccion = professor.Direccion;
                 existingProfessor.Persona.Correo = professor.Correo;
-
-                // Actualizar datos de Professor
                 existingProfessor.Cedula = professor.Cedula;
                 existingProfessor.Especialidad = professor.Especialidad;
                 existingProfessor.Activo = professor.Activo;
 
-                // Marcar entidades como modificadas
                 await _personRepository.Update(existingProfessor.Persona);
+
                 await _professorRepository.Update(existingProfessor);
 
-                // Guardar cambios
                 await _context.SaveChangesAsync();
-
-                // Confirmar transacción
                 await transaction.CommitAsync();
 
-                // Retornar información actualizada
+                var users = await _userRepository.GetAll();
+
+                var user = users.FirstOrDefault(u =>
+                    u.IdPersona == existingProfessor.IdPersona &&
+                    u.IsDelete == '0');
+
                 return new ProfesorDto
                 {
+                    IdProfesor = existingProfessor.IdProfesor,
                     Nombres = existingProfessor.Persona.Nombres,
                     Apellidos = existingProfessor.Persona.Apellidos,
-                    FechaNacimiento = existingProfessor.Persona.FechaNacimiento,
+                    FechaNacimiento =
+                        existingProfessor.Persona.FechaNacimiento,
                     Telefono = existingProfessor.Persona.Telefono,
                     Direccion = existingProfessor.Persona.Direccion,
                     Correo = existingProfessor.Persona.Correo,
-
                     Cedula = existingProfessor.Cedula,
                     Especialidad = existingProfessor.Especialidad,
-                    Activo = existingProfessor.Activo
+                    Activo = existingProfessor.Activo,
+                    NombreUsuario = user?.NombreUsuario
                 };
             }
             catch
             {
                 await transaction.RollbackAsync();
-
                 throw;
             }
         }
@@ -275,18 +293,18 @@ namespace Application.Profesor
                 return null;
             }
 
-            // Iniciar transacción
-            await using var transaction = await _context.BeginTransactionAsync();
+            await using var transaction =
+                await _context.BeginTransactionAsync();
 
             try
             {
-                // Eliminación lógica del profesor
+                // 1. Borrado lógico del profesor
                 professor.IsDelete = '1';
                 professor.Activo = '0';
 
                 await _professorRepository.Update(professor);
 
-                // Buscar usuario relacionado
+                // 2. Buscar y eliminar lógicamente el usuario asociado
                 var users = await _userRepository.GetAll();
 
                 var user = users.FirstOrDefault(u =>
@@ -295,30 +313,41 @@ namespace Application.Profesor
 
                 if (user != null)
                 {
-                    // Eliminación lógica del usuario
                     user.IsDelete = '1';
                     user.Activo = '0';
 
                     await _userRepository.Update(user);
                 }
 
-                // Guardar cambios
+                // 3. Buscar y eliminar lógicamente los datos personales
+                var person = await _personRepository.GetById(professor.IdPersona);
+
+                if (person != null && person.IsDelete == '0')
+                {
+                    person.IsDelete = '1';
+                    person.Activo = '0';
+
+                    await _personRepository.Update(person);
+                }
+
+                // 4. Guardar y confirmar la transacción
                 await _context.SaveChangesAsync();
 
-                // Confirmar transacción
                 await transaction.CommitAsync();
 
+                // 5. Devolver el resultado
                 return new ProfesorDto
                 {
+                    IdProfesor = professor.IdProfesor,
                     Cedula = professor.Cedula,
                     Especialidad = professor.Especialidad,
-                    Activo = professor.Activo
+                    Activo = professor.Activo,
+                    NombreUsuario = user?.NombreUsuario
                 };
             }
             catch
             {
                 await transaction.RollbackAsync();
-
                 throw;
             }
         }
