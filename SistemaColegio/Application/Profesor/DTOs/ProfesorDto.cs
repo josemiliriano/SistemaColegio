@@ -6,6 +6,9 @@ namespace Application.Profesor.DTOs
 {
     public class ProfesorDto
     {
+        // Identificador del profesor
+        public int IdProfesor { get; set; }
+
         // Datos de Person
         public string Nombres { get; set; }
         public string Apellidos { get; set; }

@@ -105,6 +105,9 @@ namespace Infraestructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(1)");
 
+                    b.Property<bool>("DebeCambiarPassword")
+                        .HasColumnType("bit");
+
                     b.Property<int>("IdPersona")
                         .HasColumnType("int");
 
@@ -360,7 +363,7 @@ namespace Infraestructure.Migrations
                     b.Property<int>("IdEstudiante")
                         .HasColumnType("int");
 
-                    b.Property<int>("IdSubPeriodo")
+                    b.Property<int>("IdMes")
                         .HasColumnType("int");
 
                     b.Property<string>("IsDelete")
@@ -382,9 +385,49 @@ namespace Infraestructure.Migrations
 
                     b.HasIndex("IdEstudiante");
 
-                    b.HasIndex("IdSubPeriodo");
+                    b.HasIndex("IdMes");
 
                     b.ToTable("Evaluations");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Grade", b =>
+                {
+                    b.Property<int>("IdNota")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdNota"));
+
+                    b.Property<string>("Activo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(1)");
+
+                    b.Property<int>("IdEstudiante")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdMateria")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IdMesAcademico")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IsDelete")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(1)");
+
+                    b.Property<decimal>("Nota")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("IdNota");
+
+                    b.HasIndex("IdMateria");
+
+                    b.HasIndex("IdMesAcademico");
+
+                    b.HasIndex("IdEstudiante", "IdMateria", "IdMesAcademico")
+                        .IsUnique();
+
+                    b.ToTable("Grades");
                 });
 
             modelBuilder.Entity("Domain.Entities.Month", b =>
@@ -892,17 +935,44 @@ namespace Infraestructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.HasOne("Domain.Entities.SubPeriod", "SubPeriod")
+                    b.HasOne("Domain.Entities.Month", "Month")
                         .WithMany()
-                        .HasForeignKey("IdSubPeriodo")
+                        .HasForeignKey("IdMes")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Estudent");
 
-                    b.Navigation("SubPeriod");
+                    b.Navigation("Month");
 
                     b.Navigation("TeachingAssignment");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Grade", b =>
+                {
+                    b.HasOne("Domain.Entities.Estudent", "Estudent")
+                        .WithMany()
+                        .HasForeignKey("IdEstudiante")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.Subject", "Subject")
+                        .WithMany()
+                        .HasForeignKey("IdMateria")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.AcademicMonth", "AcademicMonth")
+                        .WithMany()
+                        .HasForeignKey("IdMesAcademico")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AcademicMonth");
+
+                    b.Navigation("Estudent");
+
+                    b.Navigation("Subject");
                 });
 
             modelBuilder.Entity("Domain.Entities.Professor", b =>

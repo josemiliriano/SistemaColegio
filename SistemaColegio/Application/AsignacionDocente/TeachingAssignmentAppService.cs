@@ -75,8 +75,7 @@ namespace Application.AsignacionDocente
                     x.Activo == '1');
 
             if (!courseSubjectExists)
-                throw new Exception(
-                    "La materia no pertenece al curso de la sección seleccionada.");
+                throw new Exception( "La materia no pertenece al curso de la sección seleccionada.");
 
             var teachingAssignments = await _teachingAssignmentRepository.GetAll();
 

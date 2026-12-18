@@ -6,10 +6,10 @@ using Application.CursoMateria;
 using Application.CursoPeriodo;
 using Application.CursoPeriodo.Application.CursoPeriodo;
 using Application.Estudiante;
-using Application.Evaluacion;
 using Application.Evaluation;
 using Application.Materia;
 using Application.MesPeriodo;
+using Application.Nota;
 using Application.Periodo;
 using Application.PeriodoAcademicoEstudiante;
 using Application.PeriodoSesion;
@@ -83,8 +83,10 @@ builder.Services.AddScoped<IProfessorSubjectAppService, ProfessorSubjectAppServi
 builder.Services.AddScoped<ISessionPeriodAppService, SessionPeriodAppService>();
 builder.Services.AddScoped<ITeachingAssignmentAppService, TeachingAssignmentAppService>();
 builder.Services.AddScoped<IEvaluationAppService, EvaluationAppService>();
+builder.Services.AddScoped<IGradeAppService, GradeAppService>();
 builder.Services.AddScoped<ISubPeriodAppService, SubPeriodAppService>();
 builder.Services.AddScoped<IEstudentAcademicPeriodAppService,EstudentAcademicPeriodAppService>();
+
 
 // Autenticación
 builder.Services.AddScoped<IAuthAppService, AuthAppService>();
@@ -133,6 +135,12 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
-app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
+app.MapGet("/", () => Results.Redirect("/pages/login.html"));
+
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+
+app.Run();
 
 app.Run();

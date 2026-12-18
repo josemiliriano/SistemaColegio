@@ -7,7 +7,7 @@ namespace SistemaColegio.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Administrador")]    
+    [Authorize(Roles = "Administrador")]
     public class UserController : ControllerBase
     {
         private readonly IUserAppService _userAppService;
@@ -45,7 +45,8 @@ namespace SistemaColegio.Controllers
 
         // POST: api/User
         [HttpPost]
-        public async Task<IActionResult> Create([FromBody] CreateUserDto user)
+        public async Task<IActionResult> Create(
+            [FromBody] CreateUserDto user)
         {
             if (!ModelState.IsValid)
             {
@@ -54,7 +55,8 @@ namespace SistemaColegio.Controllers
 
             try
             {
-                var newUser = await _userAppService.AddUser(user);
+                var newUser =
+                    await _userAppService.AddUser(user);
 
                 return Ok(newUser);
             }
@@ -80,7 +82,8 @@ namespace SistemaColegio.Controllers
 
             try
             {
-                var updatedUser = await _userAppService.UpdateUser(id, user);
+                var updatedUser =
+                    await _userAppService.UpdateUser(id, user);
 
                 if (updatedUser == null)
                 {
@@ -94,7 +97,10 @@ namespace SistemaColegio.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(new {mensaje = ex.Message});
+                return BadRequest(new
+                {
+                    mensaje = ex.Message
+                });
             }
         }
 
@@ -104,11 +110,15 @@ namespace SistemaColegio.Controllers
         {
             try
             {
-                var deletedUser = await _userAppService.DeleteUser(id);
+                var deletedUser =
+                    await _userAppService.DeleteUser(id);
 
                 if (deletedUser == null)
                 {
-                    return NotFound(new{mensaje = "El usuario no existe."});
+                    return NotFound(new
+                    {
+                        mensaje = "El usuario no existe."
+                    });
                 }
 
                 return Ok(deletedUser);
@@ -123,27 +133,33 @@ namespace SistemaColegio.Controllers
         }
 
         // PUT: api/User/5/password
+        // Cambio de contraseña realizado por el Administrador
         [HttpPut("{id}/password")]
-        public async Task<IActionResult> ChangePassword(int id, [FromBody] ChangePasswordDto passwordDto)
+        public async Task<IActionResult> AdminChangePassword(
+            int id,
+            [FromBody] AdminChangePasswordDto passwordDto)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
             try
             {
-                var result = await _userAppService.ChangePassword(
-                    id,
-                    passwordDto);
+                var result =
+                    await _userAppService.AdminChangePassword(
+                        id,
+                        passwordDto);
 
                 if (!result)
                 {
                     return BadRequest(new
                     {
-                        mensaje = "La contraseña actual es incorrecta o el usuario no está activo."
+                        mensaje = "No se pudo cambiar la contraseña. El usuario no existe, está inactivo o la nueva contraseña no es válida."
                     });
                 }
 
-                return Ok(new
-                {
-                    mensaje = "La contraseña fue cambiada correctamente."
-                });
+                return Ok(new {mensaje = "La contraseña fue cambiada correctamente."});
             }
             catch (Exception ex)
             {

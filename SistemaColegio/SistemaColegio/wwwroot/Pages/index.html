@@ -1,0 +1,644 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sistema Colegio</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+</head>
+
+<body>
+
+    <!-- Barra de navegación -->
+    <nav class="navbar navbar-dark bg-primary">
+
+        <div class="container-fluid">
+
+            <span class="navbar-brand mb-0 h1">
+                <i class="bi bi-mortarboard-fill"></i>
+                Sistema Colegio
+            </span>
+
+            <div class="d-flex align-items-center">
+
+                <span id="nombreUsuario"
+                      class="text-white me-3">
+                </span>
+
+                <a href="/pages/cambiar-password.html"
+                   class="btn btn-light me-2">
+
+                    <i class="bi bi-key-fill"></i>
+                    Cambiar contraseña
+
+                </a>
+
+                <button id="btnCerrarSesion"
+                        class="btn btn-light">
+
+                    <i class="bi bi-box-arrow-right"></i>
+                    Cerrar Sesión
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Contenido principal -->
+    <main class="container mt-4">
+
+        <div class="row">
+
+            <div class="col-12">
+
+                <div class="card shadow">
+
+                    <div class="card-body">
+
+                        <h2>
+                            Bienvenido al Sistema Colegio
+                        </h2>
+
+                        <p class="text-muted">
+                            Seleccione una opción para comenzar.
+                        </p>
+
+                        <hr>
+
+
+                        <!-- Menú del Administrador -->
+                        <div id="menuAdministrador">
+
+                            <h4 class="mb-3">
+                                <i class="bi bi-gear-fill"></i>
+                                Configuración del Sistema
+                            </h4>
+
+                            <div class="row g-3">
+
+
+                                <!-- Usuarios -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-people-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Usuarios
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de usuarios del sistema.
+                                            </p>
+
+                                            <button id="btnUsuarios" class="btn btn-primary">
+
+                                                <i class="bi bi-arrow-right"></i>
+
+                                                Entrar
+
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Profesores -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-person-workspace fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Profesores
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de profesores.
+                                            </p>
+
+                                            <button id="btnProfesores" class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Estudiantes -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-person-badge-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Estudiantes
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de estudiantes.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Materias -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-book-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Materias
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de materias.
+                                            </p>
+
+                                            <button id="btnMaterias" class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Cursos -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-journal-text fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Cursos
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de cursos.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Secciones -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-diagram-3-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Secciones
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de secciones.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Aulas -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-building-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Aulas
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de aulas.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Períodos -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-calendar3 fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Períodos Academicos
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de períodos académicos.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Subperíodos -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-calendar-range-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Subperíodos
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de subperíodos.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Meses -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-calendar-month-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Meses
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de meses escolares.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Subperíodos académicos -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-calendar2-week-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Subperíodos Académicos
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Configuración de subperíodos por período.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Meses académicos -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-calendar-check-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Meses Académicos
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Configuración de meses dentro de cada subperíodo.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Cursos por período -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-calendar2-plus-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Cursos por Período
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Configuración de cursos para cada período.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Cursos / Materias -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-journals fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Cursos / Materias
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Asignación de materias a los cursos.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Profesores / Materias -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-person-lines-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Profesores / Materias
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Asignación de materias a profesores.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Sesiones -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-collection-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Sesiones
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Administración de sesiones.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Sesiones por período -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-calendar2-event-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Sesiones / Períodos
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Configuración de sesiones por período.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- Asignaciones docentes -->
+                                <div class="col-md-4">
+
+                                    <div class="card h-100">
+
+                                        <div class="card-body text-center">
+
+                                            <i class="bi bi-person-check-fill fs-1"></i>
+
+                                            <h5 class="card-title mt-3">
+                                                Asignaciones Docentes
+                                            </h5>
+
+                                            <p class="card-text">
+                                                Asignación de profesores a sesiones.
+                                            </p>
+
+                                            <button class="btn btn-primary">
+                                                <i class="bi bi-arrow-right"></i>
+                                                Entrar
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Menú del Profesor -->
+                        <div id="menuProfesor"
+                             class="d-none">
+
+                            <h4 class="mb-3">
+                                <i class="bi bi-person-workspace"></i>
+                                Área del Profesor
+                            </h4>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <script src="/js/index.js"></script>
+
+</body>
+</html>

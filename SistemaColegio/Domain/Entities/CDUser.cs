@@ -15,6 +15,7 @@ namespace Domain.Entities
         public string Password { get; set; }
         public char Activo { get; set; } = '1';
         public char IsDelete { get; set; } = '0';
+        public bool DebeCambiarPassword { get; set; } = false;
 
         // Relación con Person
         public Person Persona { get; set; }
