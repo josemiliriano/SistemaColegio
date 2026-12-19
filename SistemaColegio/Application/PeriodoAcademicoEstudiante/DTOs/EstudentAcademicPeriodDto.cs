@@ -10,7 +10,7 @@ namespace Application.PeriodoAcademicoEstudiante.DTOs
         public int IdEstudiante { get; set; }
         public int IdPeriodo { get; set; }
         public int IdSessionPeriod { get; set; }
-        public string Resultado { get; set; }
+        public string? Resultado { get; set; }
         public char Activo { get; set; }
     }
 }

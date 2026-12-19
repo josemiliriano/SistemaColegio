@@ -1,4 +1,5 @@
 ﻿using Application.PeriodoAcademicoEstudiante;
+using Application.PeriodoAcademicoEstudiante.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -51,6 +52,24 @@ namespace SistemaColegio.Controllers
         {
             var result = await _EstudentAcademicPeriodAppService.GetStudentAcademicPeriodByStudent(idEstudiante);
             return Ok(result);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddStudentAcademicPeriod([FromBody] EstudentAcademicPeriodDto studentAcademicPeriod)
+        {
+            try
+            {
+                var result = await _EstudentAcademicPeriodAppService.AddStudentAcademicPeriod(studentAcademicPeriod);
+
+                return Ok(result);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new
+                {
+                    message = ex.Message
+                });
+            }
         }
     }
 }

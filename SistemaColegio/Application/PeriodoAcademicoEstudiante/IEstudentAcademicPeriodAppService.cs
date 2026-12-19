@@ -7,8 +7,12 @@ namespace Application.PeriodoAcademicoEstudiante
 {
     public interface IEstudentAcademicPeriodAppService
     {
+        Task<EstudentAcademicPeriodDto> AddStudentAcademicPeriod(EstudentAcademicPeriodDto studentAcademicPeriod);
+
         Task<List<EstudentAcademicPeriodDto>> GetAllStudentAcademicPeriod();
+
         Task<EstudentAcademicPeriodDto> GetStudentAcademicPeriodById(int id);
+
         Task<List<EstudentAcademicPeriodDto>> GetStudentAcademicPeriodByStudent(int idEstudiante);
     }
 }

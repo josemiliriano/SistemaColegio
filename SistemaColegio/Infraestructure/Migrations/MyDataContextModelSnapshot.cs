@@ -318,7 +318,6 @@ namespace Infraestructure.Migrations
                         .HasColumnType("nvarchar(1)");
 
                     b.Property<string>("Resultado")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("IdStudentAcademicPeriod");

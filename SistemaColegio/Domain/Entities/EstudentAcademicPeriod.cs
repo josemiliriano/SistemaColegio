@@ -12,7 +12,7 @@ namespace Domain.Entities
         public int IdEstudiante { get; set; }
         public int IdPeriodo { get; set; }
         public int IdSessionPeriod { get; set; }
-        public string Resultado { get; set; }
+        public string? Resultado { get; set; }
         public char Activo { get; set; } = '1';
         public char IsDelete { get; set; } = '0';
         public Estudent Estudent { get; set; }

@@ -1,5 +1,4 @@
-﻿
-"use strict";
+﻿"use strict";
 
 // =============================================
 // SESIÓN Y ELEMENTOS DEL DOM
@@ -80,7 +79,11 @@ btnCerrarSesion.addEventListener("click", cerrarSesion);
 const rutasModulos = {
     btnUsuarios: "/pages/usuarios.html",
     btnProfesores: "/pages/profesores.html",
-    btnMaterias: "/pages/materias.html"
+    btnMaterias: "/pages/materias.html",
+    btnSecciones: "/pages/session.html",
+    btnCursos: "/pages/course.html",
+    btnSessionPeriod: "/pages/session-period.html",
+    btnPeriod: "/pages/period.html"
 };
 
 Object.entries(rutasModulos).forEach(([idBoton, ruta]) => {
