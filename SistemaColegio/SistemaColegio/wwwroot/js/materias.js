@@ -1,4 +1,5 @@
-﻿"use strict";
+﻿
+"use strict";
 
 // =============================================
 // CONFIGURACIÓN
@@ -36,6 +37,7 @@ const btnGuardarMateria = document.getElementById("btnGuardarMateria");
 document.addEventListener("DOMContentLoaded", inicializarModulo);
 
 function inicializarModulo() {
+
     if (!token) {
         window.location.href = "/pages/login.html";
         return;
@@ -60,8 +62,11 @@ function inicializarModulo() {
     }
 
     try {
+
         modalMateria = new bootstrap.Modal(modalMateriaElemento);
+
     } catch (error) {
+
         mostrarMensaje(
             "No se pudo inicializar el formulario. Comprueba que Bootstrap esté cargado.",
             "danger"
@@ -69,14 +74,17 @@ function inicializarModulo() {
 
         console.error("Error al inicializar Bootstrap:", error);
         return;
+
     }
 
     btnNuevaMateria.addEventListener("click", abrirModalNuevaMateria);
+
     formularioMateria.addEventListener("submit", guardarMateria);
 
     tablaMaterias.addEventListener("click", manejarAccionesTabla);
 
     cargarMaterias();
+
 }
 
 // =============================================
@@ -84,31 +92,47 @@ function inicializarModulo() {
 // =============================================
 
 async function solicitarAPI(url, opciones = {}) {
+
     const configuracion = {
+
         ...opciones,
+
         headers: {
+
             "Authorization": `Bearer ${token}`,
+
             ...(opciones.body
                 ? { "Content-Type": "application/json" }
                 : {}),
+
             ...opciones.headers
+
         }
+
     };
 
     const respuesta = await fetch(url, configuracion);
+
     const texto = await respuesta.text();
 
     let datos = null;
 
     if (texto) {
+
         try {
+
             datos = JSON.parse(texto);
+
         } catch {
+
             datos = texto;
+
         }
+
     }
 
     if (!respuesta.ok) {
+
         const mensajeError =
             datos?.mensaje ||
             datos?.title ||
@@ -117,9 +141,11 @@ async function solicitarAPI(url, opciones = {}) {
             `Error HTTP ${respuesta.status}`;
 
         throw new Error(mensajeError);
+
     }
 
     return datos;
+
 }
 
 // =============================================
@@ -127,6 +153,7 @@ async function solicitarAPI(url, opciones = {}) {
 // =============================================
 
 async function cargarMaterias() {
+
     tablaMaterias.innerHTML = `
         <tr>
             <td colspan="4" class="text-center py-4">
@@ -140,18 +167,23 @@ async function cargarMaterias() {
     `;
 
     try {
+
         const resultado = await solicitarAPI(API_MATERIAS);
 
         if (!Array.isArray(resultado)) {
+
             throw new Error(
                 "La API no devolvió una lista válida de materias."
             );
+
         }
 
         materias = resultado;
+
         mostrarMaterias(materias);
 
     } catch (error) {
+
         console.error("Error al cargar materias:", error);
 
         tablaMaterias.innerHTML = `
@@ -163,7 +195,9 @@ async function cargarMaterias() {
         `;
 
         mostrarMensaje(error.message, "danger");
+
     }
+
 }
 
 // =============================================
@@ -171,9 +205,11 @@ async function cargarMaterias() {
 // =============================================
 
 function mostrarMaterias(listaMaterias) {
+
     tablaMaterias.innerHTML = "";
 
     if (listaMaterias.length === 0) {
+
         tablaMaterias.innerHTML = `
             <tr>
                 <td colspan="4" class="text-center py-4">
@@ -183,12 +219,15 @@ function mostrarMaterias(listaMaterias) {
         `;
 
         return;
+
     }
 
     listaMaterias.forEach(materia => {
+
         const fila = document.createElement("tr");
 
         const id = materia.idMateria;
+
         const nombre = materia.nombre ?? "";
 
         // La API devuelve Activo como carácter "1" o "0".
@@ -208,6 +247,7 @@ function mostrarMaterias(listaMaterias) {
             </td>
 
             <td class="columna-acciones">
+
                 <button
                     type="button"
                     class="btn btn-sm btn-outline-primary me-1"
@@ -217,6 +257,7 @@ function mostrarMaterias(listaMaterias) {
                     aria-label="Editar materia">
 
                     <i class="bi bi-pencil-square"></i>
+
                 </button>
 
                 <button
@@ -228,7 +269,9 @@ function mostrarMaterias(listaMaterias) {
                     aria-label="Eliminar materia">
 
                     <i class="bi bi-trash"></i>
+
                 </button>
+
             </td>
         `;
 
@@ -236,7 +279,9 @@ function mostrarMaterias(listaMaterias) {
         fila.querySelector(".nombre-materia").textContent = nombre;
 
         tablaMaterias.appendChild(fila);
+
     });
+
 }
 
 // =============================================
@@ -244,12 +289,13 @@ function mostrarMaterias(listaMaterias) {
 // =============================================
 
 function abrirModalNuevaMateria() {
+
     formularioMateria.reset();
 
     idMateriaInput.value = "";
+
     nombreInput.value = "";
 
-    // El estado se maneja como un select con valores "1" y "0".
     activoInput.value = "1";
 
     tituloModalMateria.innerHTML = `
@@ -260,6 +306,7 @@ function abrirModalNuevaMateria() {
     mostrarMensaje("", "success");
 
     modalMateria.show();
+
 }
 
 // =============================================
@@ -267,13 +314,15 @@ function abrirModalNuevaMateria() {
 // =============================================
 
 async function abrirModalEditarMateria(id) {
+
     try {
+
         const materia = await solicitarAPI(`${API_MATERIAS}/${id}`);
 
         idMateriaInput.value = materia.idMateria;
+
         nombreInput.value = materia.nombre ?? "";
 
-        // Compatible con el select de estado del HTML.
         activoInput.value = String(materia.activo);
 
         tituloModalMateria.innerHTML = `
@@ -286,9 +335,13 @@ async function abrirModalEditarMateria(id) {
         modalMateria.show();
 
     } catch (error) {
+
         console.error("Error al consultar la materia:", error);
+
         mostrarMensaje(error.message, "danger");
+
     }
+
 }
 
 // =============================================
@@ -296,19 +349,24 @@ async function abrirModalEditarMateria(id) {
 // =============================================
 
 async function guardarMateria(evento) {
+
     evento.preventDefault();
 
     const id = idMateriaInput.value.trim();
+
     const nombre = nombreInput.value.trim();
 
     if (!nombre) {
+
         mostrarMensaje(
             "Debes escribir el nombre de la materia.",
             "warning"
         );
 
         nombreInput.focus();
+
         return;
+
     }
 
     const materia = {
@@ -316,8 +374,11 @@ async function guardarMateria(evento) {
     };
 
     if (id) {
+
         materia.idMateria = Number(id);
+
         materia.activo = activoInput.value;
+
     }
 
     btnGuardarMateria.disabled = true;
@@ -333,10 +394,15 @@ async function guardarMateria(evento) {
     `;
 
     try {
+
         if (id) {
+
             await solicitarAPI(`${API_MATERIAS}/${id}`, {
+
                 method: "PUT",
+
                 body: JSON.stringify(materia)
+
             });
 
             modalMateria.hide();
@@ -347,9 +413,13 @@ async function guardarMateria(evento) {
             );
 
         } else {
+
             await solicitarAPI(API_MATERIAS, {
+
                 method: "POST",
+
                 body: JSON.stringify(materia)
+
             });
 
             modalMateria.hide();
@@ -358,18 +428,25 @@ async function guardarMateria(evento) {
                 "La materia se registró correctamente.",
                 "success"
             );
+
         }
 
         await cargarMaterias();
 
     } catch (error) {
+
         console.error("Error al guardar la materia:", error);
+
         mostrarMensaje(error.message, "danger");
 
     } finally {
+
         btnGuardarMateria.disabled = false;
+
         btnGuardarMateria.innerHTML = textoOriginal;
+
     }
+
 }
 
 // =============================================
@@ -377,17 +454,20 @@ async function guardarMateria(evento) {
 // =============================================
 
 async function eliminarMateria(id) {
+
     const materia = materias.find(
         x => Number(x.idMateria) === Number(id)
     );
 
     if (!materia) {
+
         mostrarMensaje(
             "No se encontró la materia seleccionada.",
             "warning"
         );
 
         return;
+
     }
 
     const confirmar = window.confirm(
@@ -395,12 +475,17 @@ async function eliminarMateria(id) {
     );
 
     if (!confirmar) {
+
         return;
+
     }
 
     try {
+
         await solicitarAPI(`${API_MATERIAS}/${id}`, {
+
             method: "DELETE"
+
         });
 
         mostrarMensaje(
@@ -411,9 +496,13 @@ async function eliminarMateria(id) {
         await cargarMaterias();
 
     } catch (error) {
+
         console.error("Error al eliminar la materia:", error);
+
         mostrarMensaje(error.message, "danger");
+
     }
+
 }
 
 // =============================================
@@ -421,6 +510,7 @@ async function eliminarMateria(id) {
 // =============================================
 
 async function manejarAccionesTabla(evento) {
+
     const boton = evento.target.closest("button[data-accion]");
 
     if (!boton) {
@@ -428,15 +518,21 @@ async function manejarAccionesTabla(evento) {
     }
 
     const id = Number(boton.dataset.id);
+
     const accion = boton.dataset.accion;
 
     if (accion === "editar") {
+
         await abrirModalEditarMateria(id);
+
     }
 
     if (accion === "eliminar") {
+
         await eliminarMateria(id);
+
     }
+
 }
 
 // =============================================
@@ -444,13 +540,19 @@ async function manejarAccionesTabla(evento) {
 // =============================================
 
 function mostrarMensaje(texto, tipo) {
+
     mensaje.textContent = texto;
+
     mensaje.className = "alert";
 
     if (!texto) {
+
         mensaje.classList.add("d-none");
+
         return;
+
     }
 
     mensaje.classList.add(`alert-${tipo}`);
+
 }

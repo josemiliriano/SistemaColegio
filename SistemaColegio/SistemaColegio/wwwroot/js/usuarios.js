@@ -1,238 +1,398 @@
-﻿const usuarioGuardado = localStorage.getItem("usuario");
+﻿
+"use strict";
+
+// =====================================================
+// SESIÓN
+// =====================================================
 
 const token = localStorage.getItem("token");
+const usuarioGuardado = localStorage.getItem("usuario");
 
-const nombreUsuario =
-    document.getElementById("nombreUsuario");
+let usuarioSesion = null;
 
-const tablaUsuarios =
-    document.getElementById("tablaUsuarios");
-
-const mensaje =
-    document.getElementById("mensaje");
-
-const btnNuevoUsuario =
-    document.getElementById("btnNuevoUsuario");
-
-const formNuevoUsuario =
-    document.getElementById("formNuevoUsuario");
-
-const mensajeNuevoUsuario =
-    document.getElementById("mensajeNuevoUsuario");
-
-const tituloModalUsuario =
-    document.getElementById("tituloModalUsuario");
-
-const btnGuardarUsuario =
-    document.getElementById("btnGuardarUsuario");
-
-const tabDatosUsuario =
-    document.getElementById("tabDatosUsuario");
-
-const tabCambiarPassword =
-    document.getElementById("tabCambiarPassword");
-
-const tabCambiarPasswordContainer =
-    document.getElementById("tabCambiarPasswordContainer");
-
-const contenidoDatosUsuario =
-    document.getElementById("contenidoDatosUsuario");
-
-const contenidoCambiarPassword =
-    document.getElementById("contenidoCambiarPassword");
-
-const passwordAdminNuevo =
-    document.getElementById("passwordAdminNuevo");
-
-const passwordAdminConfirmar =
-    document.getElementById("passwordAdminConfirmar");
-
-const btnCambiarPasswordAdmin =
-    document.getElementById("btnCambiarPasswordAdmin");
-
-const mensajeCambiarPassword =
-    document.getElementById("mensajeCambiarPassword");
-
-const contenedorPasswordNuevo =
-    document.getElementById("contenedorPasswordNuevo");
-
-const modalNuevoUsuario =
-    new bootstrap.Modal(
-        document.getElementById("modalNuevoUsuario")
-    );
-
-let idUsuarioEditar = null;
-
-
-// ============================================================
-// VALIDAR SESIÓN
-// ============================================================
-
-if (!usuarioGuardado || !token) {
-
-    window.location.href = "/pages/login.html";
-
+try {
+    usuarioSesion = usuarioGuardado
+        ? JSON.parse(usuarioGuardado)
+        : null;
+} catch {
+    usuarioSesion = null;
 }
-else {
 
-    const usuario = JSON.parse(usuarioGuardado);
+// =====================================================
+// ELEMENTOS DEL HTML
+// =====================================================
 
-    nombreUsuario.textContent =
-        `${usuario.nombres} ${usuario.apellidos} - ${usuario.nombreRol}`;
+const tablaUsuarios = document.getElementById("tablaUsuarios");
+const buscarUsuario = document.getElementById("buscarUsuario");
+const registrosPorPagina = document.getElementById("registrosPorPagina");
 
-    if (usuario.idRol !== 1) {
+const informacionPaginacion = document.getElementById("informacionPaginacion");
+const paginaAnterior = document.getElementById("paginaAnterior");
+const paginaSiguiente = document.getElementById("paginaSiguiente");
+const paginaActual = document.getElementById("paginaActual");
 
-        alert("No tiene permisos para acceder a esta sección.");
+const btnNuevoUsuario = document.getElementById("btnNuevoUsuario");
+const btnGuardarUsuario = document.getElementById("btnGuardarUsuario");
+const btnCambiarPassword = document.getElementById("btnCambiarPassword");
 
+const modalElemento = document.getElementById("modalNuevoUsuario");
+
+const formNuevoUsuario = document.getElementById("formNuevoUsuario");
+const formCambiarPassword = document.getElementById("formCambiarPassword");
+
+const mensaje = document.getElementById("mensaje");
+
+const idUsuario = document.getElementById("idUsuario");
+const nombres = document.getElementById("nombres");
+const apellidos = document.getElementById("apellidos");
+const fechaNacimiento = document.getElementById("fechaNacimiento");
+const telefono = document.getElementById("telefono");
+const direccion = document.getElementById("direccion");
+const correo = document.getElementById("correo");
+const nombreUsuarioNuevo = document.getElementById("nombreUsuarioNuevo");
+const idRol = document.getElementById("idRol");
+const passwordNuevo = document.getElementById("passwordNuevo");
+const activo = document.getElementById("activo");
+
+const nuevaPassword = document.getElementById("nuevaPassword");
+const confirmarPassword = document.getElementById("confirmarPassword");
+
+const tituloModalUsuario = document.getElementById("tituloModalUsuario");
+const contenedorPassword = document.getElementById("contenedorPassword");
+
+
+// =====================================================
+// VARIABLES
+// =====================================================
+
+let modalUsuario = null;
+
+let todosLosUsuarios = [];
+let usuariosFiltrados = [];
+
+let pagina = 1;
+let cantidadRegistros = 10;
+
+
+// =====================================================
+// CONFIGURACIÓN DE LA API
+// =====================================================
+
+const API_URL = "/api/User";
+
+
+// =====================================================
+// INICIO
+// =====================================================
+
+document.addEventListener("DOMContentLoaded", async () => {
+
+    console.log("usuarios.js cargado correctamente");
+
+    if (!token || !usuarioSesion) {
+        window.location.href = "/pages/login.html";
+        return;
+    }
+
+    if (Number(usuarioSesion.idRol) !== 1) {
+        alert("No tienes permisos para acceder a este módulo.");
         window.location.href = "/pages/index.html";
-
+        return;
     }
-    else {
 
-        cargarUsuarios();
+    modalUsuario = new bootstrap.Modal(modalElemento);
 
-    }
+    configurarEventos();
+
+    await cargarUsuarios();
+
+});
+
+
+// =====================================================
+// EVENTOS
+// =====================================================
+
+function configurarEventos() {
+
+    btnNuevoUsuario.addEventListener("click", abrirNuevoUsuario);
+
+    formNuevoUsuario.addEventListener("submit", guardarUsuario);
+
+    btnCambiarPassword.addEventListener("click", cambiarPassword);
+
+    buscarUsuario.addEventListener("input", aplicarFiltros);
+
+    registrosPorPagina.addEventListener("change", () => {
+
+        cantidadRegistros = Number(registrosPorPagina.value);
+        pagina = 1;
+
+        mostrarUsuarios();
+
+    });
+
+    paginaAnterior.addEventListener("click", () => {
+
+        if (pagina > 1) {
+            pagina--;
+            mostrarUsuarios();
+        }
+
+    });
+
+    paginaSiguiente.addEventListener("click", () => {
+
+        const totalPaginas = Math.ceil(
+            usuariosFiltrados.length / cantidadRegistros
+        );
+
+        if (pagina < totalPaginas) {
+            pagina++;
+            mostrarUsuarios();
+        }
+
+    });
+
+    modalElemento.addEventListener("hidden.bs.modal", limpiarFormularios);
 
 }
 
 
-// ============================================================
+// =====================================================
+// PETICIONES HTTP
+// =====================================================
+
+async function realizarPeticion(url, metodo = "GET", datos = null) {
+
+    const opciones = {
+        method: metodo,
+        headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+        }
+    };
+
+    if (datos !== null) {
+        opciones.body = JSON.stringify(datos);
+    }
+
+    const respuesta = await fetch(url, opciones);
+
+    const contenido = await respuesta.text();
+
+    let resultado = null;
+
+    if (contenido) {
+        try {
+            resultado = JSON.parse(contenido);
+        } catch {
+            resultado = contenido;
+        }
+    }
+
+    if (respuesta.status === 401) {
+        mostrarMensaje("Tu sesión ha expirado. Inicia sesión nuevamente.", "danger");
+
+        setTimeout(() => {
+            localStorage.removeItem("token");
+            localStorage.removeItem("usuario");
+            window.location.href = "/pages/login.html";
+        }, 1800);
+
+        throw new Error("Sesión expirada.");
+    }
+
+    if (!respuesta.ok) {
+
+        const mensajeError =
+            resultado?.mensaje ||
+            resultado?.message ||
+            resultado?.title ||
+            resultado?.detail ||
+            (typeof resultado === "string" ? resultado : null) ||
+            `Error HTTP ${respuesta.status}`;
+
+        throw new Error(mensajeError);
+    }
+
+    return resultado;
+
+}
+
+
+// =====================================================
 // CARGAR USUARIOS
-// ============================================================
+// =====================================================
 
 async function cargarUsuarios() {
 
+    tablaUsuarios.innerHTML = `
+        <tr>
+            <td colspan="7" class="text-center py-4">
+                <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                Cargando usuarios...
+            </td>
+        </tr>
+    `;
+
     try {
 
-        const response = await fetch(
-            "/api/User",
-            {
-                method: "GET",
+        const respuesta = await realizarPeticion(API_URL);
 
-                headers: {
-                    "Authorization": `Bearer ${token}`
-                }
-            }
-        );
-
-        if (response.ok) {
-
-            const usuarios = await response.json();
-
-            mostrarUsuarios(usuarios);
-
-        }
-        else if (response.status === 401) {
-
-            cerrarSesion();
-
-        }
-        else if (response.status === 403) {
-
-            mostrarMensaje(
-                "No tiene permisos para consultar los usuarios.",
-                "danger"
-            );
-
-        }
-        else {
-
-            mostrarMensaje(
-                "Ocurrió un error al consultar los usuarios.",
-                "danger"
-            );
-
+        // Permite recibir una lista directa o una lista dentro de un objeto.
+        if (Array.isArray(respuesta)) {
+            todosLosUsuarios = respuesta;
+        } else if (Array.isArray(respuesta?.$values)) {
+            todosLosUsuarios = respuesta.$values;
+        } else if (Array.isArray(respuesta?.data)) {
+            todosLosUsuarios = respuesta.data;
+        } else if (Array.isArray(respuesta?.usuarios)) {
+            todosLosUsuarios = respuesta.usuarios;
+        } else {
+            throw new Error("La API no devolvió una lista de usuarios válida.");
         }
 
-    }
-    catch (error) {
+        aplicarFiltros();
 
-        console.error("Error:", error);
+    } catch (error) {
 
-        mostrarMensaje(
-            "No se pudo conectar con el servidor.",
-            "danger"
-        );
-
-    }
-
-}
-
-
-// ============================================================
-// MOSTRAR USUARIOS
-// ============================================================
-
-function mostrarUsuarios(usuarios) {
-
-    tablaUsuarios.innerHTML = "";
-
-    if (usuarios.length === 0) {
+        console.error("Error al cargar usuarios:", error);
 
         tablaUsuarios.innerHTML = `
             <tr>
-                <td colspan="6"
-                    class="text-center">
-
-                    No hay usuarios registrados.
-
+                <td colspan="7" class="text-center text-danger py-4">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    ${escaparHTML(error.message)}
                 </td>
             </tr>
         `;
 
-        return;
+        informacionPaginacion.textContent = "No se pudieron cargar los usuarios.";
+
+        paginaAnterior.disabled = true;
+        paginaSiguiente.disabled = true;
+        paginaActual.textContent = "0";
 
     }
 
-    usuarios.forEach(function (usuario) {
+}
 
-        const fila =
-            document.createElement("tr");
 
-        const estado =
-            usuario.activo === "1"
-                ? "Activo"
-                : "Inactivo";
+// =====================================================
+// BUSCAR USUARIOS
+// =====================================================
+
+function aplicarFiltros() {
+
+    const busqueda = buscarUsuario.value.trim().toLowerCase();
+
+    usuariosFiltrados = todosLosUsuarios.filter(usuario => {
+
+        const nombreCompleto = `
+            ${usuario.nombres || ""}
+            ${usuario.apellidos || ""}
+        `.toLowerCase();
+
+        return nombreCompleto.includes(busqueda);
+
+    });
+
+    pagina = 1;
+
+    mostrarUsuarios();
+
+}
+
+
+// =====================================================
+// MOSTRAR USUARIOS
+// =====================================================
+
+function mostrarUsuarios() {
+
+    tablaUsuarios.innerHTML = "";
+
+    const totalUsuarios = usuariosFiltrados.length;
+
+    const totalPaginas = Math.ceil(totalUsuarios / cantidadRegistros);
+
+    if (pagina > totalPaginas && totalPaginas > 0) {
+        pagina = totalPaginas;
+    }
+
+    if (totalUsuarios === 0) {
+
+        tablaUsuarios.innerHTML = `
+            <tr>
+                <td colspan="7" class="text-center text-muted py-4">
+                    No se encontraron usuarios.
+                </td>
+            </tr>
+        `;
+
+        informacionPaginacion.textContent = "Mostrando 0 - 0 de 0 usuarios";
+
+        paginaAnterior.disabled = true;
+        paginaSiguiente.disabled = true;
+        paginaActual.textContent = "0";
+
+        return;
+    }
+
+    const inicio = (pagina - 1) * cantidadRegistros;
+
+    const fin = Math.min(inicio + cantidadRegistros, totalUsuarios);
+
+    const usuariosPagina = usuariosFiltrados.slice(inicio, fin);
+
+    usuariosPagina.forEach(usuario => {
+
+        const id = obtenerIdUsuario(usuario);
+
+        const estadoActivo =
+            String(usuario.activo ?? "1") === "1";
+
+        const nombreRol = obtenerNombreRol(usuario);
+
+        const fila = document.createElement("tr");
 
         fila.innerHTML = `
+            <td>${escaparHTML(id)}</td>
+
+            <td>${escaparHTML(usuario.nombres || "")}</td>
+
+            <td>${escaparHTML(usuario.apellidos || "")}</td>
+
+            <td>${escaparHTML(usuario.nombreUsuario || "")}</td>
+
+            <td>${escaparHTML(nombreRol)}</td>
+
             <td>
-                ${usuario.idUsuario}
+                <span class="badge ${estadoActivo ? "bg-success" : "bg-secondary"}">
+                    ${estadoActivo ? "Activo" : "Inactivo"}
+                </span>
             </td>
 
-            <td>
-                ${usuario.nombres}
-                ${usuario.apellidos}
-            </td>
+            <td class="text-center">
 
-            <td>
-                ${usuario.nombreUsuario}
-            </td>
-
-            <td>
-                ${usuario.nombreRol}
-            </td>
-
-            <td>
-                ${estado}
-            </td>
-
-            <td>
-
-                <button
-                    class="btn btn-sm btn-primary btn-editar"
-                    data-id="${usuario.idUsuario}">
+                <button type="button"
+                        class="btn btn-sm btn-warning me-1"
+                        title="Editar usuario"
+                        data-accion="editar"
+                        data-id="${escaparHTML(id)}">
 
                     <i class="bi bi-pencil-square"></i>
-                    Editar
 
                 </button>
 
-                <button
-                    class="btn btn-sm btn-danger btn-eliminar"
-                    data-id="${usuario.idUsuario}">
+                <button type="button"
+                        class="btn btn-sm btn-danger"
+                        title="Eliminar usuario"
+                        data-accion="eliminar"
+                        data-id="${escaparHTML(id)}">
 
                     <i class="bi bi-trash"></i>
-                    Eliminar
 
                 </button>
 
@@ -243,1005 +403,430 @@ function mostrarUsuarios(usuarios) {
 
     });
 
+    informacionPaginacion.textContent =
+        `Mostrando ${inicio + 1} - ${fin} de ${totalUsuarios} usuarios`;
 
-    // ========================================================
-    // BOTONES EDITAR
-    // ========================================================
+    paginaActual.textContent = `${pagina} / ${totalPaginas}`;
 
-    const botonesEditar =
-        document.querySelectorAll(".btn-editar");
+    paginaAnterior.disabled = pagina === 1;
+    paginaSiguiente.disabled = pagina === totalPaginas;
 
-    botonesEditar.forEach(function (boton) {
+    // Eventos de los botones de la tabla.
+    tablaUsuarios.querySelectorAll("[data-accion]").forEach(boton => {
 
-        boton.addEventListener(
-            "click",
-            function () {
+        boton.addEventListener("click", () => {
 
-                const idUsuario =
-                    parseInt(this.dataset.id);
+            const id = boton.dataset.id;
+            const accion = boton.dataset.accion;
 
-                editarUsuario(idUsuario);
-
+            if (accion === "editar") {
+                editarUsuario(id);
             }
-        );
 
-    });
-
-
-    // ========================================================
-    // BOTONES ELIMINAR
-    // ========================================================
-
-    const botonesEliminar =
-        document.querySelectorAll(".btn-eliminar");
-
-    botonesEliminar.forEach(function (boton) {
-
-        boton.addEventListener(
-            "click",
-            function () {
-
-                const idUsuario =
-                    parseInt(this.dataset.id);
-
-                eliminarUsuario(idUsuario);
-
+            if (accion === "eliminar") {
+                eliminarUsuario(id);
             }
-        );
+
+        });
 
     });
 
 }
 
 
-// ============================================================
-// NUEVO USUARIO
-// ============================================================
+// =====================================================
+// OBTENER ID DEL USUARIO
+// =====================================================
 
-btnNuevoUsuario.addEventListener(
-    "click",
-    function () {
+function obtenerIdUsuario(usuario) {
 
-        idUsuarioEditar = null;
+    return usuario.idUsuario ??
+        usuario.IdUsuario ??
+        usuario.id ??
+        usuario.Id ??
+        "";
 
-        formNuevoUsuario.reset();
+}
 
-        tituloModalUsuario.textContent =
-            "Nuevo Usuario";
 
-        btnGuardarUsuario.innerHTML = `
-            <i class="bi bi-save"></i>
-            Guardar Usuario
-        `;
+// =====================================================
+// OBTENER NOMBRE DEL ROL
+// =====================================================
 
-        btnGuardarUsuario.style.display =
-            "inline-block";
+function obtenerNombreRol(usuario) {
 
-        mensajeNuevoUsuario.className =
-            "alert d-none";
+    if (usuario.nombreRol) {
+        return usuario.nombreRol;
+    }
 
-        mensajeNuevoUsuario.textContent = "";
+    if (usuario.rol?.nombre) {
+        return usuario.rol.nombre;
+    }
 
-        mensajeCambiarPassword.className =
-            "alert d-none";
+    switch (Number(usuario.idRol)) {
 
-        mensajeCambiarPassword.textContent = "";
+        case 1:
+            return "Administrador";
 
-        document.getElementById("activo").value =
-            "1";
+        case 2:
+            return "Profesor";
 
-        document.getElementById("passwordNuevo").required =
-            true;
+        case 3:
+            return "Estudiante";
 
-        document.getElementById("passwordNuevo").value =
-            "";
-
-        // En nuevo usuario no se utiliza la pestaña
-        // de cambio de contraseña.
-
-        tabCambiarPasswordContainer.style.display =
-            "none";
-
-        contenidoDatosUsuario.classList.remove(
-            "d-none"
-        );
-
-        contenidoCambiarPassword.classList.add(
-            "d-none"
-        );
-
-        tabDatosUsuario.classList.add(
-            "active"
-        );
-
-        tabCambiarPassword.classList.remove(
-            "active"
-        );
-
-        contenedorPasswordNuevo.style.display =
-            "block";
-
-        modalNuevoUsuario.show();
+        default:
+            return "Sin rol";
 
     }
-);
+
+}
 
 
-// ============================================================
-// EDITAR USUARIO
-// ============================================================
+// =====================================================
+// ABRIR NUEVO USUARIO
+// =====================================================
 
-async function editarUsuario(idUsuario) {
+function abrirNuevoUsuario() {
+
+    limpiarFormularios();
+
+    tituloModalUsuario.innerHTML = `
+        <i class="bi bi-person-plus-fill me-2"></i>
+        Nuevo usuario
+    `;
+
+    contenedorPassword.style.display = "block";
+    passwordNuevo.required = true;
+
+    btnGuardarUsuario.style.display = "inline-block";
+    btnCambiarPassword.style.display = "none";
+
+    document.getElementById("panelDatosUsuario")
+        .classList.add("show", "active");
+
+    document.getElementById("panelPassword")
+        .classList.remove("show", "active");
+
+    document.querySelector('[data-bs-target="#panelDatosUsuario"]').classList.add("active");
+    document.querySelector('[data-bs-target="#panelPassword"]').classList.remove("active");
+
+    modalUsuario.show();
+
+}
+
+
+// =====================================================
+// LIMPIAR FORMULARIOS
+// =====================================================
+
+function limpiarFormularios() {
+
+    formNuevoUsuario.reset();
+    formCambiarPassword.reset();
+
+    idUsuario.value = "";
+    activo.value = "1";
+
+    passwordNuevo.required = false;
+
+    contenedorPassword.style.display = "block";
+
+    btnGuardarUsuario.style.display = "inline-block";
+    btnCambiarPassword.style.display = "none";
+
+    nuevaPassword.value = "";
+    confirmarPassword.value = "";
+
+}
+
+
+// =====================================================
+// GUARDAR USUARIO
+// =====================================================
+
+async function guardarUsuario(evento) {
+
+    evento.preventDefault();
+
+    const id = idUsuario.value;
+
+    const esEdicion = id !== "";
+
+    const datosUsuario = {
+
+        nombres: nombres.value.trim(),
+        apellidos: apellidos.value.trim(),
+        fechaNacimiento: fechaNacimiento.value || null,
+        telefono: telefono.value.trim(),
+        direccion: direccion.value.trim(),
+        correo: correo.value.trim(),
+        nombreUsuario: nombreUsuarioNuevo.value.trim(),
+        idRol: Number(idRol.value),
+        activo: activo.value
+
+    };
+
+    if (!esEdicion) {
+        datosUsuario.password = passwordNuevo.value;
+    }
+
+    if (!datosUsuario.nombres ||
+        !datosUsuario.apellidos ||
+        !datosUsuario.nombreUsuario ||
+        !datosUsuario.idRol) {
+
+        mostrarMensaje("Complete los campos obligatorios.", "warning");
+        return;
+    }
+
+    if (!esEdicion && !datosUsuario.password) {
+
+        mostrarMensaje("Debe introducir una contraseña inicial.", "warning");
+        return;
+    }
+
+    const url = esEdicion
+        ? `${API_URL}/${id}`
+        : API_URL;
+
+    const metodo = esEdicion ? "PUT" : "POST";
+
+    btnGuardarUsuario.disabled = true;
+    btnGuardarUsuario.innerHTML = `
+        <span class="spinner-border spinner-border-sm me-2"></span>
+        Guardando...
+    `;
 
     try {
 
-        const response = await fetch(
-            `/api/User/${idUsuario}`,
-            {
-                method: "GET",
+        await realizarPeticion(url, metodo, datosUsuario);
 
-                headers: {
-                    "Authorization": `Bearer ${token}`
-                }
-            }
-        );
-
-        if (response.ok) {
-
-            const usuario =
-                await response.json();
-
-            idUsuarioEditar =
-                idUsuario;
-
-            cargarDatosFormulario(usuario);
-
-            tituloModalUsuario.textContent =
-                "Editar Usuario";
-
-            btnGuardarUsuario.innerHTML = `
-                <i class="bi bi-pencil-square"></i>
-                Actualizar Usuario
-            `;
-
-            btnGuardarUsuario.style.display =
-                "inline-block";
-
-            // La contraseña inicial no se modifica
-            // desde la pestaña de datos.
-
-            document.getElementById(
-                "passwordNuevo"
-            ).required = false;
-
-            document.getElementById(
-                "passwordNuevo"
-            ).value = "";
-
-            contenedorPasswordNuevo.style.display =
-                "none";
-
-            // Mostrar pestaña de cambio de contraseña.
-
-            tabCambiarPasswordContainer.style.display =
-                "block";
-
-            // Mostrar datos inicialmente.
-
-            mostrarPestanaDatos();
-
-            // Limpiar campos de cambio de contraseña.
-
-            limpiarCambioPassword();
-
-            mensajeNuevoUsuario.className =
-                "alert d-none";
-
-            mensajeNuevoUsuario.textContent = "";
-
-            modalNuevoUsuario.show();
-
-        }
-        else if (response.status === 401) {
-
-            cerrarSesion();
-
-        }
-        else if (response.status === 403) {
-
-            mostrarMensaje(
-                "No tiene permisos para consultar este usuario.",
-                "danger"
-            );
-
-        }
-        else if (response.status === 404) {
-
-            mostrarMensaje(
-                "El usuario no existe.",
-                "danger"
-            );
-
-        }
-        else {
-
-            mostrarMensaje(
-                "No se pudo consultar el usuario.",
-                "danger"
-            );
-
-        }
-
-    }
-    catch (error) {
-
-        console.error("Error:", error);
+        modalUsuario.hide();
 
         mostrarMensaje(
-            "No se pudo conectar con el servidor.",
-            "danger"
+            esEdicion
+                ? "Usuario actualizado correctamente."
+                : "Usuario creado correctamente.",
+            "success"
         );
+
+        await cargarUsuarios();
+
+    } catch (error) {
+
+        console.error("Error al guardar usuario:", error);
+        mostrarMensaje(error.message, "danger");
+
+    } finally {
+
+        btnGuardarUsuario.disabled = false;
+        btnGuardarUsuario.innerHTML = `
+            <i class="bi bi-save me-1"></i>
+            Guardar
+        `;
 
     }
 
 }
 
 
-// ============================================================
-// CARGAR DATOS EN FORMULARIO
-// ============================================================
+// =====================================================
+// EDITAR USUARIO
+// =====================================================
 
-function cargarDatosFormulario(usuario) {
+async function editarUsuario(id) {
 
-    document.getElementById("nombres").value =
-        usuario.nombres || "";
+    try {
 
-    document.getElementById("apellidos").value =
-        usuario.apellidos || "";
+        const usuario = await realizarPeticion(`${API_URL}/${id}`);
 
-    document.getElementById("fechaNacimiento").value =
-        usuario.fechaNacimiento
+        limpiarFormularios();
+
+        idUsuario.value = obtenerIdUsuario(usuario) || id;
+
+        nombres.value = usuario.nombres || "";
+        apellidos.value = usuario.apellidos || "";
+        fechaNacimiento.value = usuario.fechaNacimiento
             ? usuario.fechaNacimiento.substring(0, 10)
             : "";
 
-    document.getElementById("telefono").value =
-        usuario.telefono || "";
+        telefono.value = usuario.telefono || "";
+        direccion.value = usuario.direccion || "";
+        correo.value = usuario.correo || "";
+        nombreUsuarioNuevo.value = usuario.nombreUsuario || "";
 
-    document.getElementById("direccion").value =
-        usuario.direccion || "";
+        idRol.value = usuario.idRol ?? "";
+        activo.value = String(usuario.activo ?? "1");
 
-    document.getElementById("correo").value =
-        usuario.correo || "";
+        passwordNuevo.value = "";
+        passwordNuevo.required = false;
 
-    document.getElementById("nombreUsuarioNuevo").value =
-        usuario.nombreUsuario || "";
+        contenedorPassword.style.display = "none";
 
-    document.getElementById("idRol").value =
-        usuario.idRol || "";
+        tituloModalUsuario.innerHTML = `
+            <i class="bi bi-pencil-square me-2"></i>
+            Editar usuario
+        `;
 
-    document.getElementById("activo").value =
-        usuario.activo || "1";
+        btnGuardarUsuario.style.display = "inline-block";
+        btnCambiarPassword.style.display = "inline-block";
+
+        document.getElementById("panelDatosUsuario")
+            .classList.add("show", "active");
+
+        document.getElementById("panelPassword")
+            .classList.remove("show", "active");
+
+        document.querySelector('[data-bs-target="#panelDatosUsuario"]').classList.add("active");
+        document.querySelector('[data-bs-target="#panelPassword"]').classList.remove("active");
+
+        modalUsuario.show();
+
+    } catch (error) {
+
+        console.error("Error al consultar usuario:", error);
+        mostrarMensaje(error.message, "danger");
+
+    }
 
 }
 
 
-// ============================================================
-// CAMBIAR ENTRE PESTAÑAS
-// ============================================================
-
-tabDatosUsuario.addEventListener(
-    "click",
-    function () {
-
-        mostrarPestanaDatos();
-
-    }
-);
-
-
-tabCambiarPassword.addEventListener(
-    "click",
-    function () {
-
-        mostrarPestanaPassword();
-
-    }
-);
-
-
-// ============================================================
-// MOSTRAR PESTAÑA DATOS
-// ============================================================
-
-function mostrarPestanaDatos() {
-
-    tabDatosUsuario.classList.add(
-        "active"
-    );
-
-    tabCambiarPassword.classList.remove(
-        "active"
-    );
-
-    contenidoDatosUsuario.classList.remove(
-        "d-none"
-    );
-
-    contenidoCambiarPassword.classList.add(
-        "d-none"
-    );
-
-    btnGuardarUsuario.style.display =
-        "inline-block";
-
-}
-
-
-// ============================================================
-// MOSTRAR PESTAÑA CONTRASEÑA
-// ============================================================
-
-function mostrarPestanaPassword() {
-
-    tabDatosUsuario.classList.remove(
-        "active"
-    );
-
-    tabCambiarPassword.classList.add(
-        "active"
-    );
-
-    contenidoDatosUsuario.classList.add(
-        "d-none"
-    );
-
-    contenidoCambiarPassword.classList.remove(
-        "d-none"
-    );
-
-    // No mostrar Guardar Usuario en esta pestaña.
-
-    btnGuardarUsuario.style.display =
-        "none";
-
-}
-
-
-// ============================================================
-// GUARDAR / ACTUALIZAR USUARIO
-// ============================================================
-
-formNuevoUsuario.addEventListener(
-    "submit",
-    async function (event) {
-
-        event.preventDefault();
-
-        const selectRol =
-            document.getElementById("idRol");
-
-        const usuario = {
-
-            nombres:
-                document.getElementById(
-                    "nombres"
-                ).value.trim(),
-
-            apellidos:
-                document.getElementById(
-                    "apellidos"
-                ).value.trim(),
-
-            fechaNacimiento:
-                document.getElementById(
-                    "fechaNacimiento"
-                ).value,
-
-            telefono:
-                document.getElementById(
-                    "telefono"
-                ).value.trim(),
-
-            direccion:
-                document.getElementById(
-                    "direccion"
-                ).value.trim(),
-
-            correo:
-                document.getElementById(
-                    "correo"
-                ).value.trim(),
-
-            nombreUsuario:
-                document.getElementById(
-                    "nombreUsuarioNuevo"
-                ).value.trim(),
-
-            idRol:
-                parseInt(selectRol.value),
-
-            nombreRol:
-                selectRol.options[
-                    selectRol.selectedIndex
-                ].text,
-
-            activo:
-                document.getElementById(
-                    "activo"
-                ).value
-
-        };
-
-
-        mensajeNuevoUsuario.className =
-            "alert d-none";
-
-        mensajeNuevoUsuario.textContent = "";
-
-
-        try {
-
-            // =================================================
-            // CREAR USUARIO
-            // =================================================
-
-            if (idUsuarioEditar === null) {
-
-                usuario.password =
-                    document.getElementById(
-                        "passwordNuevo"
-                    ).value;
-
-
-                const response =
-                    await fetch(
-                        "/api/User",
-                        {
-                            method: "POST",
-
-                            headers: {
-                                "Content-Type":
-                                    "application/json",
-
-                                "Authorization":
-                                    `Bearer ${token}`
-                            },
-
-                            body:
-                                JSON.stringify(
-                                    usuario
-                                )
-                        }
-                    );
-
-
-                if (response.ok) {
-
-                    modalNuevoUsuario.hide();
-
-                    formNuevoUsuario.reset();
-
-                    mostrarMensaje(
-                        "Usuario creado correctamente.",
-                        "success"
-                    );
-
-                    await cargarUsuarios();
-
-                }
-                else if (response.status === 401) {
-
-                    cerrarSesion();
-
-                }
-                else if (response.status === 403) {
-
-                    mostrarMensajeNuevoUsuario(
-                        "No tiene permisos para crear usuarios.",
-                        "danger"
-                    );
-
-                }
-                else {
-
-                    const error =
-                        await response.json();
-
-                    mostrarMensajeNuevoUsuario(
-                        error.mensaje ||
-                        "No se pudo crear el usuario. Verifique los datos.",
-                        "danger"
-                    );
-
-                }
-
-            }
-
-
-            // =================================================
-            // ACTUALIZAR USUARIO
-            // =================================================
-
-            else {
-
-                const response =
-                    await fetch(
-                        `/api/User/${idUsuarioEditar}`,
-                        {
-                            method: "PUT",
-
-                            headers: {
-                                "Content-Type":
-                                    "application/json",
-
-                                "Authorization":
-                                    `Bearer ${token}`
-                            },
-
-                            body:
-                                JSON.stringify(
-                                    usuario
-                                )
-                        }
-                    );
-
-
-                if (response.ok) {
-
-                    modalNuevoUsuario.hide();
-
-                    formNuevoUsuario.reset();
-
-                    idUsuarioEditar = null;
-
-                    mostrarMensaje(
-                        "Usuario actualizado correctamente.",
-                        "success"
-                    );
-
-                    await cargarUsuarios();
-
-                }
-                else if (response.status === 401) {
-
-                    cerrarSesion();
-
-                }
-                else if (response.status === 403) {
-
-                    mostrarMensajeNuevoUsuario(
-                        "No tiene permisos para actualizar usuarios.",
-                        "danger"
-                    );
-
-                }
-                else if (response.status === 404) {
-
-                    mostrarMensajeNuevoUsuario(
-                        "El usuario no existe.",
-                        "danger"
-                    );
-
-                }
-                else {
-
-                    const error =
-                        await response.json();
-
-                    mostrarMensajeNuevoUsuario(
-                        error.mensaje ||
-                        "No se pudo actualizar el usuario. Verifique los datos.",
-                        "danger"
-                    );
-
-                }
-
-            }
-
-        }
-        catch (error) {
-
-            console.error(
-                "Error:",
-                error
-            );
-
-            mostrarMensajeNuevoUsuario(
-                "No se pudo conectar con el servidor.",
-                "danger"
-            );
-
-        }
-
-    }
-);
-
-
-// ============================================================
-// CAMBIAR CONTRASEÑA DEL USUARIO DESDE ADMINISTRACIÓN
-// ============================================================
-
-btnCambiarPasswordAdmin.addEventListener(
-    "click",
-    async function () {
-
-        const nuevaPassword =
-            passwordAdminNuevo.value.trim();
-
-        const confirmarPassword =
-            passwordAdminConfirmar.value.trim();
-
-
-        mensajeCambiarPassword.className =
-            "alert d-none";
-
-        mensajeCambiarPassword.textContent = "";
-
-
-        // ====================================================
-        // VALIDAR USUARIO
-        // ====================================================
-
-        if (idUsuarioEditar === null) {
-
-            mostrarMensajeCambiarPassword(
-                "Debe seleccionar un usuario para cambiar su contraseña.",
-                "danger"
-            );
-
-            return;
-
-        }
-
-
-        // ====================================================
-        // VALIDAR CONTRASEÑA VACÍA
-        // ====================================================
-
-        if (!nuevaPassword) {
-
-            mostrarMensajeCambiarPassword(
-                "Debe ingresar una nueva contraseña.",
-                "danger"
-            );
-
-            return;
-
-        }
-
-
-        // ====================================================
-        // VALIDAR LONGITUD
-        // ====================================================
-
-        if (nuevaPassword.length < 6) {
-
-            mostrarMensajeCambiarPassword(
-                "La nueva contraseña debe tener al menos 6 caracteres.",
-                "danger"
-            );
-
-            return;
-
-        }
-
-
-        // ====================================================
-        // VALIDAR CONFIRMACIÓN
-        // ====================================================
-
-        if (!confirmarPassword) {
-
-            mostrarMensajeCambiarPassword(
-                "Debe confirmar la nueva contraseña.",
-                "danger"
-            );
-
-            return;
-
-        }
-
-
-        if (nuevaPassword !== confirmarPassword) {
-
-            mostrarMensajeCambiarPassword(
-                "Las contraseñas no coinciden.",
-                "danger"
-            );
-
-            return;
-
-        }
-
-
-        try {
-
-            const response =
-                await fetch(
-                    `/api/User/${idUsuarioEditar}/password`,
-                    {
-                        method: "PUT",
-
-                        headers: {
-                            "Content-Type":
-                                "application/json",
-
-                            "Authorization":
-                                `Bearer ${token}`
-                        },
-
-                        body:
-                            JSON.stringify({
-                                nuevaPassword:
-                                    nuevaPassword
-                            })
-                    }
-                );
-
-
-            if (response.ok) {
-
-                mostrarMensajeCambiarPassword(
-                    "La contraseña fue cambiada correctamente.",
-                    "success"
-                );
-
-                passwordAdminNuevo.value =
-                    "";
-
-                passwordAdminConfirmar.value =
-                    "";
-
-            }
-            else if (response.status === 401) {
-
-                cerrarSesion();
-
-            }
-            else if (response.status === 403) {
-
-                mostrarMensajeCambiarPassword(
-                    "No tiene permisos para cambiar la contraseña.",
-                    "danger"
-                );
-
-            }
-            else {
-
-                const error =
-                    await response.json();
-
-                mostrarMensajeCambiarPassword(
-                    error.mensaje ||
-                    "No se pudo cambiar la contraseña.",
-                    "danger"
-                );
-
-            }
-
-        }
-        catch (error) {
-
-            console.error(
-                "Error:",
-                error
-            );
-
-            mostrarMensajeCambiarPassword(
-                "No se pudo conectar con el servidor.",
-                "danger"
-            );
-
-        }
-
-    }
-);
-
-
-// ============================================================
-// LIMPIAR CAMBIO DE CONTRASEÑA
-// ============================================================
-
-function limpiarCambioPassword() {
-
-    passwordAdminNuevo.value =
-        "";
-
-    passwordAdminConfirmar.value =
-        "";
-
-    mensajeCambiarPassword.className =
-        "alert d-none";
-
-    mensajeCambiarPassword.textContent =
-        "";
-
-}
-
-
-// ============================================================
+// =====================================================
 // ELIMINAR USUARIO
-// ============================================================
+// =====================================================
 
-async function eliminarUsuario(idUsuario) {
+async function eliminarUsuario(id) {
 
-    const confirmar =
-        confirm(
-            "¿Está seguro de que desea eliminar este usuario?"
-        );
-
+    const confirmar = confirm(
+        "¿Está seguro de que desea eliminar este usuario?"
+    );
 
     if (!confirmar) {
-
         return;
-
     }
-
 
     try {
 
-        const response =
-            await fetch(
-                `/api/User/${idUsuario}`,
-                {
-                    method: "DELETE",
+        await realizarPeticion(`${API_URL}/${id}`, "DELETE");
 
-                    headers: {
-                        "Authorization":
-                            `Bearer ${token}`
-                    }
-                }
-            );
+        mostrarMensaje("Usuario eliminado correctamente.", "success");
 
+        await cargarUsuarios();
 
-        if (response.ok) {
+    } catch (error) {
 
-            mostrarMensaje(
-                "Usuario eliminado correctamente.",
-                "success"
-            );
-
-            await cargarUsuarios();
-
-        }
-        else if (response.status === 401) {
-
-            cerrarSesion();
-
-        }
-        else if (response.status === 403) {
-
-            mostrarMensaje(
-                "No tiene permisos para eliminar usuarios.",
-                "danger"
-            );
-
-        }
-        else if (response.status === 404) {
-
-            mostrarMensaje(
-                "El usuario no existe.",
-                "danger"
-            );
-
-        }
-        else {
-
-            const error =
-                await response.json();
-
-            mostrarMensaje(
-                error.mensaje ||
-                "No se pudo eliminar el usuario.",
-                "danger"
-            );
-
-        }
-
-    }
-    catch (error) {
-
-        console.error(
-            "Error:",
-            error
-        );
-
-        mostrarMensaje(
-            "No se pudo conectar con el servidor.",
-            "danger"
-        );
+        console.error("Error al eliminar usuario:", error);
+        mostrarMensaje(error.message, "danger");
 
     }
 
 }
 
 
-// ============================================================
-// MOSTRAR MENSAJE GENERAL
-// ============================================================
+// =====================================================
+// CAMBIAR CONTRASEÑA
+// =====================================================
 
-function mostrarMensaje(
-    texto,
-    tipo
-) {
+async function cambiarPassword() {
 
-    mensaje.textContent =
-        texto;
+    const id = idUsuario.value;
 
-    mensaje.className =
-        `alert alert-${tipo}`;
+    const password = nuevaPassword.value;
+    const confirmar = confirmarPassword.value;
 
-}
+    if (!id) {
+        mostrarMensaje("Primero debe seleccionar un usuario.", "warning");
+        return;
+    }
 
+    if (!password || !confirmar) {
+        mostrarMensaje("Complete los campos de contraseña.", "warning");
+        return;
+    }
 
-// ============================================================
-// MOSTRAR MENSAJE FORMULARIO
-// ============================================================
+    if (password !== confirmar) {
+        mostrarMensaje("Las contraseñas no coinciden.", "warning");
+        return;
+    }
 
-function mostrarMensajeNuevoUsuario(
-    texto,
-    tipo
-) {
+    btnCambiarPassword.disabled = true;
 
-    mensajeNuevoUsuario.textContent =
-        texto;
+    try {
 
-    mensajeNuevoUsuario.className =
-        `alert alert-${tipo}`;
+        await realizarPeticion(
+            `${API_URL}/${id}/password`,
+            "PUT",
+            {
+                nuevaPassword: password
+            }
+        );
 
-}
+        mostrarMensaje("Contraseña actualizada correctamente.", "success");
 
+        modalUsuario.hide();
 
-// ============================================================
-// MOSTRAR MENSAJE CAMBIO PASSWORD
-// ============================================================
+    } catch (error) {
 
-function mostrarMensajeCambiarPassword(
-    texto,
-    tipo
-) {
+        console.error("Error al cambiar contraseña:", error);
+        mostrarMensaje(error.message, "danger");
 
-    mensajeCambiarPassword.textContent =
-        texto;
+    } finally {
 
-    mensajeCambiarPassword.className =
-        `alert alert-${tipo}`;
+        btnCambiarPassword.disabled = false;
 
-}
-
-
-// ============================================================
-// CERRAR SESIÓN
-// ============================================================
-
-function cerrarSesion() {
-
-    localStorage.removeItem(
-        "token"
-    );
-
-    localStorage.removeItem(
-        "usuario"
-    );
-
-    window.location.href =
-        "/pages/login.html";
+    }
 
 }
 
 
-// ============================================================
-// BOTÓN CERRAR SESIÓN
-// ============================================================
+// =====================================================
+// MOSTRAR MENSAJES
+// =====================================================
 
-document.getElementById(
-    "btnCerrarSesion"
-)
-    .addEventListener(
-        "click",
-        function () {
+function mostrarMensaje(texto, tipo = "info") {
 
-            cerrarSesion();
+    mensaje.innerHTML = `
+        <div class="alert alert-${tipo} alert-dismissible fade show"
+             role="alert">
 
-        }
-    );
+            ${escaparHTML(texto)}
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Cerrar">
+            </button>
+
+        </div>
+    `;
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+}
+
+
+// =====================================================
+// PROTEGER TEXTO INSERTADO EN HTML
+// =====================================================
+
+function escaparHTML(valor) {
+
+    return String(valor ?? "").replace(/[&<>"']/g, caracter => {
+
+        const equivalencias = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        };
+
+        return equivalencias[caracter];
+
+    });
+
+}

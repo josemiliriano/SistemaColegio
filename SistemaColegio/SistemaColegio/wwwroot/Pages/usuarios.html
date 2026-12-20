@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -13,573 +14,402 @@
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 </head>
 
-<body>
+<body class="bg-light">
 
-    <!-- NAVBAR -->
-
-    <nav class="navbar navbar-dark bg-primary">
-
+    <!-- BARRA SUPERIOR -->
+    <nav class="navbar navbar-dark bg-primary shadow-sm">
         <div class="container-fluid">
 
-            <span class="navbar-brand mb-0 h1">
-
-                <i class="bi bi-mortarboard-fill"></i>
+            <span class="navbar-brand mb-0">
+                <i class="bi bi-mortarboard-fill me-2"></i>
                 Sistema Colegio
-
             </span>
 
-
-            <div class="d-flex align-items-center">
-
-                <span id="nombreUsuario"
-                      class="text-white me-3">
-                </span>
-
-
-                <button id="btnCerrarSesion"
-                        class="btn btn-light">
-
-                    <i class="bi bi-box-arrow-right"></i>
-                    Cerrar Sesión
-
-                </button>
-
-            </div>
+            <button type="button"
+                    class="btn btn-outline-light"
+                    id="btnAtras"
+                    onclick="window.location.href='/pages/index.html'">
+                <i class="bi bi-arrow-left me-1"></i>
+                Atrás
+            </button>
 
         </div>
-
     </nav>
 
-
     <!-- CONTENIDO -->
+    <main class="container-fluid py-4">
 
-    <main class="container mt-4">
+        <div class="card border-0 shadow-sm">
 
-        <div class="card shadow">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
-            <div class="card-body">
+                    <div>
+                        <h4 class="mb-1">
+                            <i class="bi bi-people-fill text-primary me-2"></i>
+                            Administración de usuarios
+                        </h4>
+                        <small class="text-muted">
+                            Gestión de usuarios del sistema
+                        </small>
+                    </div>
 
-                <!-- ENCABEZADO -->
-
-                <div class="d-flex justify-content-between align-items-center mb-4">
-
-                    <h2 class="mb-0">
-
-                        <i class="bi bi-people-fill"></i>
-                        Administración de Usuarios
-
-                    </h2>
-
-
-                    <button id="btnNuevoUsuario"
-                            class="btn btn-primary">
-
-                        <i class="bi bi-person-plus-fill"></i>
-                        Nuevo Usuario
-
+                    <button type="button"
+                            class="btn btn-primary"
+                            id="btnNuevoUsuario">
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Nuevo usuario
                     </button>
 
                 </div>
+            </div>
 
+            <div class="card-body">
 
-                <!-- MENSAJE GENERAL -->
+                <!-- MENSAJES -->
+                <div id="mensaje"></div>
 
-                <div id="mensaje"
-                     class="alert d-none">
+                <!-- BUSCADOR Y CANTIDAD -->
+                <div class="row g-3 mb-3">
+
+                    <div class="col-md-6">
+                        <label for="buscarUsuario" class="form-label">
+                            Buscar usuario
+                        </label>
+
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="buscarUsuario"
+                                   placeholder="Buscar por nombres o apellidos">
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="registrosPorPagina" class="form-label">
+                            Registros por página
+                        </label>
+
+                        <select class="form-select" id="registrosPorPagina">
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                            <option value="25">25</option>
+                        </select>
+                    </div>
+
                 </div>
 
-
                 <!-- TABLA -->
-
                 <div class="table-responsive">
 
-                    <table class="table table-striped table-hover align-middle">
+                    <table class="table table-hover table-bordered align-middle">
 
                         <thead class="table-primary">
-
                             <tr>
-
                                 <th>ID</th>
-
-                                <th>
-                                    Nombre del Usuario
-                                </th>
-
-                                <th>
-                                    Usuario / Login
-                                </th>
-
-                                <th>
-                                    Rol
-                                </th>
-
-                                <th>
-                                    Estado
-                                </th>
-
-                                <th>
-                                    Acciones
-                                </th>
-
+                                <th>Nombres</th>
+                                <th>Apellidos</th>
+                                <th>Nombre de usuario</th>
+                                <th>Rol</th>
+                                <th>Estado</th>
+                                <th class="text-center">Acciones</th>
                             </tr>
-
                         </thead>
 
-
                         <tbody id="tablaUsuarios">
+                            <tr>
+                                <td colspan="7" class="text-center text-muted py-4">
+                                    Cargando usuarios...
+                                </td>
+                            </tr>
                         </tbody>
 
                     </table>
 
                 </div>
 
-            </div>
+                <!-- PAGINACIÓN -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
 
+                    <small class="text-muted" id="informacionPaginacion">
+                        Mostrando 0 - 0 de 0 usuarios
+                    </small>
+
+                    <div class="btn-group">
+
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                id="paginaAnterior"
+                                disabled>
+                            <i class="bi bi-chevron-left"></i>
+                            Anterior
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                id="paginaActual"
+                                disabled>
+                            1
+                        </button>
+
+                        <button type="button"
+                                class="btn btn-outline-primary"
+                                id="paginaSiguiente"
+                                disabled>
+                            Siguiente
+                            <i class="bi bi-chevron-right"></i>
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
         </div>
 
     </main>
 
-
-    <!-- ========================================
-         MODAL NUEVO / EDITAR USUARIO
-    ========================================= -->
-
+    <!-- MODAL NUEVO / EDITAR USUARIO -->
     <div class="modal fade"
          id="modalNuevoUsuario"
          tabindex="-1"
-         aria-labelledby="modalNuevoUsuarioLabel"
+         aria-labelledby="tituloModalUsuario"
          aria-hidden="true">
 
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
 
             <div class="modal-content">
 
+                <div class="modal-header bg-primary text-white">
 
-                <!-- ENCABEZADO DEL MODAL -->
-
-                <div class="modal-header">
-
-                    <h5 class="modal-title"
-                        id="modalNuevoUsuarioLabel">
-
-                        <i class="bi bi-person-plus-fill"></i>
-
-                        <span id="tituloModalUsuario">
-                            Nuevo Usuario
-                        </span>
-
+                    <h5 class="modal-title" id="tituloModalUsuario">
+                        <i class="bi bi-person-plus-fill me-2"></i>
+                        Nuevo usuario
                     </h5>
 
-
                     <button type="button"
-                            class="btn-close"
+                            class="btn-close btn-close-white"
                             data-bs-dismiss="modal"
                             aria-label="Cerrar">
                     </button>
 
                 </div>
 
-
-                <!-- ========================================
-                     PESTAÑAS
-                ========================================= -->
-
-                <ul class="nav nav-tabs px-3 pt-3"
-                    id="tabsUsuario">
-
-                    <li class="nav-item">
-
-                        <button class="nav-link active"
-                                id="tabDatosUsuario"
-                                type="button">
-
-                            <i class="bi bi-person-vcard"></i>
-                            Datos del usuario
-
-                        </button>
-
-                    </li>
-
-
-                    <li class="nav-item"
-                        id="tabCambiarPasswordContainer">
-
-                        <button class="nav-link"
-                                id="tabCambiarPassword"
-                                type="button">
-
-                            <i class="bi bi-key-fill"></i>
-                            Cambiar contraseña
-
-                        </button>
-
-                    </li>
-
-                </ul>
-
-
-                <!-- ========================================
-                     CONTENIDO DE LAS PESTAÑAS
-                ========================================= -->
-
                 <div class="modal-body">
 
-
-                    <!-- MENSAJE DEL FORMULARIO -->
-
-                    <div id="mensajeNuevoUsuario"
-                         class="alert d-none">
-                    </div>
-
-
-                    <!-- ========================================
-                         PESTAÑA DATOS DEL USUARIO
-                    ========================================= -->
-
-                    <div id="contenidoDatosUsuario">
-
-
-                        <form id="formNuevoUsuario">
-
-                            <div class="row">
-
-
-                                <!-- NOMBRES -->
-
-                                <div class="col-md-6 mb-3">
-
-                                    <label for="nombres"
-                                           class="form-label">
-
-                                        Nombres
-
-                                    </label>
-
-                                    <input type="text"
-                                           id="nombres"
-                                           class="form-control"
-                                           placeholder="Ingrese los nombres"
-                                           required>
-
-                                </div>
-
-
-                                <!-- APELLIDOS -->
-
-                                <div class="col-md-6 mb-3">
-
-                                    <label for="apellidos"
-                                           class="form-label">
-
-                                        Apellidos
-
-                                    </label>
-
-                                    <input type="text"
-                                           id="apellidos"
-                                           class="form-control"
-                                           placeholder="Ingrese los apellidos"
-                                           required>
-
-                                </div>
-
-
-                                <!-- FECHA DE NACIMIENTO -->
-
-                                <div class="col-md-6 mb-3">
-
-                                    <label for="fechaNacimiento"
-                                           class="form-label">
-
-                                        Fecha de Nacimiento
-
-                                    </label>
-
-                                    <input type="date"
-                                           id="fechaNacimiento"
-                                           class="form-control"
-                                           required>
-
-                                </div>
-
-
-                                <!-- TELEFONO -->
-
-                                <div class="col-md-6 mb-3">
-
-                                    <label for="telefono"
-                                           class="form-label">
-
-                                        Teléfono
-
-                                    </label>
-
-                                    <input type="text"
-                                           id="telefono"
-                                           class="form-control"
-                                           placeholder="Ingrese el teléfono">
-
-                                </div>
-
-
-                                <!-- DIRECCION -->
-
-                                <div class="col-md-6 mb-3">
-
-                                    <label for="direccion"
-                                           class="form-label">
-
-                                        Dirección
-
-                                    </label>
-
-                                    <input type="text"
-                                           id="direccion"
-                                           class="form-control"
-                                           placeholder="Ingrese la dirección">
-
-                                </div>
-
-
-                                <!-- CORREO -->
-
-                                <div class="col-md-6 mb-3">
-
-                                    <label for="correo"
-                                           class="form-label">
-
-                                        Correo
-
-                                    </label>
-
-                                    <input type="email"
-                                           id="correo"
-                                           class="form-control"
-                                           placeholder="Ingrese el correo">
-
-                                </div>
-
-
-                                <!-- USUARIO / LOGIN -->
-
-                                <div class="col-md-6 mb-3">
-
-                                    <label for="nombreUsuarioNuevo"
-                                           class="form-label">
-
-                                        Usuario / Login
-
-                                    </label>
-
-                                    <input type="text"
-                                           id="nombreUsuarioNuevo"
-                                           class="form-control"
-                                           placeholder="Usuario para iniciar sesión"
-                                           required>
-
-                                </div>
-
-
-                                <!-- CONTRASEÑA INICIAL -->
-
-                                <div class="col-md-6 mb-3"
-                                     id="contenedorPasswordNuevo">
-
-                                    <label for="passwordNuevo"
-                                           class="form-label">
-
-                                        Contraseña inicial
-
-                                    </label>
-
-                                    <input type="password"
-                                           id="passwordNuevo"
-                                           class="form-control"
-                                           placeholder="Ingrese la contraseña">
-
-                                    <div class="form-text">
-
-                                        Se utiliza solamente al crear un usuario.
-
+                    <ul class="nav nav-tabs mb-3" role="tablist">
+
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#panelDatosUsuario"
+                                    type="button"
+                                    role="tab">
+                                <i class="bi bi-person me-1"></i>
+                                Datos del usuario
+                            </button>
+                        </li>
+
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link"
+                                    data-bs-toggle="tab"
+                                    data-bs-target="#panelPassword"
+                                    type="button"
+                                    role="tab">
+                                <i class="bi bi-key me-1"></i>
+                                Cambiar contraseña
+                            </button>
+                        </li>
+
+                    </ul>
+
+                    <div class="tab-content">
+
+                        <!-- DATOS DEL USUARIO -->
+                        <div class="tab-pane fade show active"
+                             id="panelDatosUsuario"
+                             role="tabpanel">
+
+                            <form id="formNuevoUsuario">
+
+                                <input type="hidden" id="idUsuario">
+
+                                <div class="row g-3">
+
+                                    <div class="col-md-6">
+                                        <label for="nombres" class="form-label">
+                                            Nombres
+                                        </label>
+                                        <input type="text"
+                                               class="form-control"
+                                               id="nombres"
+                                               required>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="apellidos" class="form-label">
+                                            Apellidos
+                                        </label>
+                                        <input type="text"
+                                               class="form-control"
+                                               id="apellidos"
+                                               required>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="fechaNacimiento" class="form-label">
+                                            Fecha de nacimiento
+                                        </label>
+                                        <input type="date"
+                                               class="form-control"
+                                               id="fechaNacimiento">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="telefono" class="form-label">
+                                            Teléfono
+                                        </label>
+                                        <input type="text"
+                                               class="form-control"
+                                               id="telefono">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="direccion" class="form-label">
+                                            Dirección
+                                        </label>
+                                        <input type="text"
+                                               class="form-control"
+                                               id="direccion">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="correo" class="form-label">
+                                            Correo electrónico
+                                        </label>
+                                        <input type="email"
+                                               class="form-control"
+                                               id="correo">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="nombreUsuarioNuevo" class="form-label">
+                                            Nombre de usuario
+                                        </label>
+                                        <input type="text"
+                                               class="form-control"
+                                               id="nombreUsuarioNuevo"
+                                               required>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="idRol" class="form-label">
+                                            Rol
+                                        </label>
+                                        <select class="form-select"
+                                                id="idRol"
+                                                required>
+                                            <option value="">Seleccione un rol</option>
+                                            <option value="1">Administrador</option>
+                                            <option value="2">Profesor</option>
+                                            <option value="3">Estudiante</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="col-md-6" id="contenedorPassword">
+                                        <label for="passwordNuevo" class="form-label">
+                                            Contraseña inicial
+                                        </label>
+                                        <input type="password"
+                                               class="form-control"
+                                               id="passwordNuevo"
+                                               autocomplete="new-password">
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <label for="activo" class="form-label">
+                                            Estado
+                                        </label>
+                                        <select class="form-select" id="activo">
+                                            <option value="1">Activo</option>
+                                            <option value="0">Inactivo</option>
+                                        </select>
                                     </div>
 
                                 </div>
 
+                            </form>
 
-                                <!-- ROL -->
+                        </div>
 
-                                <div class="col-md-6 mb-3">
+                        <!-- CAMBIAR CONTRASEÑA -->
+                        <div class="tab-pane fade"
+                             id="panelPassword"
+                             role="tabpanel">
 
-                                    <label for="idRol"
-                                           class="form-label">
+                            <form id="formCambiarPassword">
 
-                                        Rol
-
-                                    </label>
-
-                                    <select id="idRol"
-                                            class="form-select"
-                                            required>
-
-                                        <option value="">
-                                            Seleccione un rol
-                                        </option>
-
-                                        <option value="1">
-                                            Administrador
-                                        </option>
-
-                                        <option value="2">
-                                            Profesor
-                                        </option>
-
-                                    </select>
-
+                                <div class="alert alert-info">
+                                    <i class="bi bi-info-circle me-2"></i>
+                                    Introduzca la nueva contraseña del usuario seleccionado.
                                 </div>
 
-
-                                <!-- ESTADO -->
-
-                                <div class="col-md-6 mb-3">
-
-                                    <label for="activo"
-                                           class="form-label">
-
-                                        Estado
-
+                                <div class="mb-3">
+                                    <label for="nuevaPassword" class="form-label">
+                                        Nueva contraseña
                                     </label>
-
-                                    <select id="activo"
-                                            class="form-select">
-
-                                        <option value="1">
-                                            Activo
-                                        </option>
-
-                                        <option value="0">
-                                            Inactivo
-                                        </option>
-
-                                    </select>
-
+                                    <input type="password"
+                                           class="form-control"
+                                           id="nuevaPassword"
+                                           autocomplete="new-password">
                                 </div>
 
+                                <div class="mb-3">
+                                    <label for="confirmarPassword" class="form-label">
+                                        Confirmar contraseña
+                                    </label>
+                                    <input type="password"
+                                           class="form-control"
+                                           id="confirmarPassword"
+                                           autocomplete="new-password">
+                                </div>
 
-                            </div>
+                            </form>
 
-                        </form>
+                        </div>
 
                     </div>
-
-
-                    <!-- ========================================
-                         PESTAÑA CAMBIAR CONTRASEÑA
-                    ========================================= -->
-
-                    <div id="contenidoCambiarPassword"
-                         class="d-none">
-
-
-                        <div class="alert alert-info">
-
-                            <i class="bi bi-info-circle-fill"></i>
-
-                            El administrador puede establecer una
-                            nueva contraseña para este usuario sin
-                            conocer la contraseña anterior.
-
-                        </div>
-
-
-                        <div class="mb-3">
-
-                            <label for="passwordAdminNuevo"
-                                   class="form-label">
-
-                                Nueva contraseña
-
-                            </label>
-
-                            <input type="password"
-                                   id="passwordAdminNuevo"
-                                   class="form-control"
-                                   placeholder="Ingrese la nueva contraseña"
-                                   minlength="6">
-
-                            <div class="form-text">
-
-                                La contraseña debe tener al menos 6 caracteres.
-
-                            </div>
-
-                        </div>
-
-
-                        <div class="mb-3">
-
-                            <label for="passwordAdminConfirmar"
-                                   class="form-label">
-
-                                Confirmar nueva contraseña
-
-                            </label>
-
-                            <input type="password"
-                                   id="passwordAdminConfirmar"
-                                   class="form-control"
-                                   placeholder="Confirme la nueva contraseña"
-                                   minlength="6">
-
-                        </div>
-
-
-                        <div id="mensajeCambiarPassword"
-                             class="alert d-none">
-                        </div>
-
-
-                        <div class="d-flex justify-content-end">
-
-                            <button type="button"
-                                    id="btnCambiarPasswordAdmin"
-                                    class="btn btn-primary">
-
-                                <i class="bi bi-key-fill"></i>
-                                Cambiar contraseña
-
-                            </button>
-
-                        </div>
-
-
-                    </div>
-
 
                 </div>
-
-
-                <!-- PIE DEL MODAL -->
 
                 <div class="modal-footer">
 
                     <button type="button"
                             class="btn btn-secondary"
                             data-bs-dismiss="modal">
-
-                        <i class="bi bi-x-circle"></i>
+                        <i class="bi bi-x-circle me-1"></i>
                         Cancelar
-
                     </button>
 
-
                     <button type="submit"
+                            class="btn btn-primary"
                             id="btnGuardarUsuario"
-                            form="formNuevoUsuario"
-                            class="btn btn-primary">
+                            form="formNuevoUsuario">
+                        <i class="bi bi-save me-1"></i>
+                        Guardar
+                    </button>
 
-                        <i class="bi bi-save"></i>
-                        Guardar Usuario
-
+                    <button type="button"
+                            class="btn btn-warning"
+                            id="btnCambiarPassword"
+                            style="display: none;">
+                        <i class="bi bi-key me-1"></i>
+                        Cambiar contraseña
                     </button>
 
                 </div>
@@ -590,14 +420,10 @@
 
     </div>
 
-
-    <!-- BOOTSTRAP JS -->
-
+    <!-- BOOTSTRAP -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 
-
-    <!-- JAVASCRIPT DEL MODULO -->
-
+    <!-- JAVASCRIPT DEL MÓDULO -->
     <script src="../js/usuarios.js"></script>
 
 </body>

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -31,13 +32,13 @@
                       class="text-white me-3">
                 </span>
 
-                <button id="btnCerrarSesion"
-                        class="btn btn-light">
+                <a href="/pages/index.html"
+                   class="btn btn-light">
 
-                    <i class="bi bi-box-arrow-right"></i>
-                    Cerrar Sesión
+                    <i class="bi bi-arrow-left"></i>
+                    Atrás
 
-                </button>
+                </a>
 
             </div>
 
@@ -81,6 +82,58 @@
                 </div>
 
 
+                <!-- BUSCADOR Y TAMAÑO DE PÁGINA -->
+
+                <div class="row align-items-end g-3 mb-3">
+
+                    <div class="col-md-8">
+
+                        <label for="buscarProfesor"
+                               class="form-label">
+
+                            Buscar profesor por nombre o apellido
+
+                        </label>
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="search"
+                                   id="buscarProfesor"
+                                   class="form-control"
+                                   placeholder="Escriba un nombre o apellido">
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <label for="cantidadPorPagina"
+                               class="form-label">
+
+                            Registros por página
+
+                        </label>
+
+                        <select id="cantidadPorPagina"
+                                class="form-select">
+
+                            <option value="5">5</option>
+                            <option value="10" selected>10</option>
+                            <option value="15">15</option>
+                            <option value="25">25</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
                 <!-- TABLA -->
 
                 <div class="table-responsive">
@@ -105,6 +158,59 @@
                         </tbody>
 
                     </table>
+
+                </div>
+
+
+                <!-- INFORMACIÓN Y PAGINACIÓN -->
+
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-3">
+
+                    <div id="informacionPaginacion"
+                         class="text-muted">
+
+                        Mostrando 0 registros
+
+                    </div>
+
+                    <nav aria-label="Paginación de profesores">
+
+                        <ul class="pagination mb-0">
+
+                            <li class="page-item">
+                                <button id="btnPaginaAnterior"
+                                        class="page-link"
+                                        type="button">
+
+                                    <i class="bi bi-chevron-left"></i>
+                                    Anterior
+
+                                </button>
+                            </li>
+
+                            <li class="page-item disabled">
+                                <span id="paginaActual"
+                                      class="page-link">
+
+                                    Página 1 de 1
+
+                                </span>
+                            </li>
+
+                            <li class="page-item">
+                                <button id="btnPaginaSiguiente"
+                                        class="page-link"
+                                        type="button">
+
+                                    Siguiente
+                                    <i class="bi bi-chevron-right"></i>
+
+                                </button>
+                            </li>
+
+                        </ul>
+
+                    </nav>
 
                 </div>
 

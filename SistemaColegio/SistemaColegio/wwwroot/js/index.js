@@ -83,7 +83,10 @@ const rutasModulos = {
     btnSecciones: "/pages/session.html",
     btnCursos: "/pages/course.html",
     btnSessionPeriod: "/pages/session-period.html",
-    btnPeriod: "/pages/period.html"
+    btnPeriod: "/pages/period.html",
+    btnAulas: "/pages/aula.html",
+    btnEstudiantes: "/pages/estudiantes.html",
+    btnSubPeriod: "/pages/subperiodos.html"
 };
 
 Object.entries(rutasModulos).forEach(([idBoton, ruta]) => {

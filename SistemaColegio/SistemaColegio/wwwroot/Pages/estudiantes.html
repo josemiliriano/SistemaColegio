@@ -1,0 +1,438 @@
+﻿
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sistema Colegio - Estudiantes</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+</head>
+
+<body class="bg-light">
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container-fluid px-4">
+
+            <span class="navbar-brand fw-bold">
+                <i class="bi bi-mortarboard-fill me-2"></i>
+                Sistema Colegio
+            </span>
+
+            <a href="/pages/index.html" class="btn btn-light">
+                <i class="bi bi-arrow-left"></i>
+                Atrás
+            </a>
+
+        </div>
+    </nav>
+
+
+    <!-- CONTENIDO -->
+    <main class="container-fluid px-4 py-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+
+            <div>
+                <h3 class="fw-bold mb-1">Estudiantes</h3>
+                <p class="text-muted mb-0">
+                    Administración de estudiantes registrados.
+                </p>
+            </div>
+
+            <button class="btn btn-primary"
+                    id="btnNuevoEstudiante">
+
+                <i class="bi bi-plus-circle me-1"></i>
+                Nuevo estudiante
+
+            </button>
+
+        </div>
+
+
+        <!-- MENSAJES -->
+        <div id="mensajeAlerta"></div>
+
+
+        <!-- BUSCADOR Y CANTIDAD POR PÁGINA -->
+        <div class="card border-0 shadow-sm mb-3">
+
+            <div class="card-body">
+
+                <div class="row align-items-center">
+
+                    <div class="col-md-8 mb-2 mb-md-0">
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+                                <i class="bi bi-search"></i>
+                            </span>
+
+                            <input type="text"
+                                   class="form-control"
+                                   id="buscarEstudiante"
+                                   placeholder="Buscar por nombres o apellidos...">
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-4">
+
+                        <div class="d-flex align-items-center justify-content-md-end">
+
+                            <label for="cantidadPorPagina"
+                                   class="form-label mb-0 me-2 text-nowrap">
+
+                                Mostrar:
+
+                            </label>
+
+                            <select class="form-select"
+                                    id="cantidadPorPagina"
+                                    style="max-width: 100px;">
+
+                                <option value="5">5</option>
+                                <option value="10" selected>10</option>
+                                <option value="15">15</option>
+                                <option value="25">25</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TABLA -->
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body">
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-primary">
+
+                            <tr>
+                                <th>Código</th>
+                                <th>Nombres</th>
+                                <th>Apellidos</th>
+                                <th>Fecha nacimiento</th>
+                                <th>Teléfono</th>
+                                <th>Sección / Período / Aula</th>
+                                <th>Estado</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="tablaEstudiantes">
+
+                            <tr>
+                                <td colspan="8" class="text-center py-4">
+
+                                    <div class="spinner-border text-primary"></div>
+
+                                    <p class="mt-2 mb-0">
+                                        Cargando estudiantes...
+                                    </p>
+
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+
+                <!-- INFORMACIÓN Y PAGINACIÓN -->
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-3 gap-3">
+
+                    <div class="text-muted" id="informacionPaginacion">
+                        Mostrando 0 a 0 de 0 registros
+                    </div>
+
+                    <nav aria-label="Paginación de estudiantes">
+
+                        <ul class="pagination mb-0">
+
+                            <li class="page-item" id="itemPaginaAnterior">
+
+                                <button class="page-link"
+                                        id="btnPaginaAnterior">
+
+                                    Anterior
+
+                                </button>
+
+                            </li>
+
+                            <li class="page-item disabled">
+
+                                <span class="page-link"
+                                      id="paginaActual">
+
+                                    Página 1 de 1
+
+                                </span>
+
+                            </li>
+
+                            <li class="page-item" id="itemPaginaSiguiente">
+
+                                <button class="page-link"
+                                        id="btnPaginaSiguiente">
+
+                                    Siguiente
+
+                                </button>
+
+                            </li>
+
+                        </ul>
+
+                    </nav>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- MODAL CREAR / EDITAR -->
+    <div class="modal fade"
+         id="modalEstudiante"
+         tabindex="-1"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header bg-primary text-white">
+
+                    <h5 class="modal-title" id="tituloModal">
+                        Nuevo estudiante
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close btn-close-white"
+                            data-bs-dismiss="modal"
+                            aria-label="Cerrar">
+                    </button>
+
+                </div>
+
+
+                <form id="formEstudiante">
+
+                    <div class="modal-body">
+
+                        <input type="hidden" id="idEstudiante">
+                        <input type="hidden" id="idPersona">
+
+
+                        <h6 class="fw-bold text-primary mb-3">
+                            Datos personales
+                        </h6>
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="nombres" class="form-label">
+                                    Nombres
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="nombres"
+                                       maxlength="100"
+                                       required>
+
+                            </div>
+
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="apellidos" class="form-label">
+                                    Apellidos
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="apellidos"
+                                       maxlength="100"
+                                       required>
+
+                            </div>
+
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="fechaNacimiento" class="form-label">
+                                    Fecha de nacimiento
+                                </label>
+
+                                <input type="date"
+                                       class="form-control"
+                                       id="fechaNacimiento"
+                                       required>
+
+                            </div>
+
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="telefono" class="form-label">
+                                    Teléfono
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="telefono"
+                                       maxlength="20"
+                                       required>
+
+                            </div>
+
+
+                            <div class="col-12 mb-3">
+
+                                <label for="direccion" class="form-label">
+                                    Dirección
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="direccion"
+                                       maxlength="200"
+                                       required>
+
+                            </div>
+
+                        </div>
+
+
+                        <hr>
+
+                        <h6 class="fw-bold text-primary mb-3">
+                            Datos del estudiante
+                        </h6>
+
+
+                        <div class="row">
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="codigoEstudiante" class="form-label">
+                                    Código del estudiante
+                                </label>
+
+                                <input type="number"
+                                       class="form-control"
+                                       id="codigoEstudiante"
+                                       min="1"
+                                       required>
+
+                            </div>
+
+
+                            <div class="col-md-6 mb-3">
+
+                                <label for="idSessionPeriod" class="form-label">
+                                    Sección / Período / Aula
+                                </label>
+
+                                <select class="form-select"
+                                        id="idSessionPeriod"
+                                        required>
+
+                                    <option value="">
+                                        Seleccione una opción
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+
+                            <div class="col-md-6 mb-3 d-none"
+                                 id="contenedorEstado">
+
+                                <label for="activo" class="form-label">
+                                    Estado
+                                </label>
+
+                                <select class="form-select" id="activo">
+
+                                    <option value="1">Activo</option>
+                                    <option value="0">Inactivo</option>
+
+                                </select>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+
+                            Cancelar
+
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary"
+                                id="btnGuardar">
+
+                            <i class="bi bi-save me-1"></i>
+                            Guardar
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="../js/estudiantes.js"></script>
+
+</body>
+</html>

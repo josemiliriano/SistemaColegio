@@ -1,4 +1,7 @@
-﻿// ============================================================
+﻿
+"use strict";
+
+// ============================================================
 // VARIABLES DE SESIÓN
 // ============================================================
 
@@ -41,12 +44,41 @@ const password =
 const contenedorPassword =
     document.getElementById("contenedorPassword");
 
+const buscarProfesor =
+    document.getElementById("buscarProfesor");
+
+const cantidadPorPagina =
+    document.getElementById("cantidadPorPagina");
+
+const btnPaginaAnterior =
+    document.getElementById("btnPaginaAnterior");
+
+const btnPaginaSiguiente =
+    document.getElementById("btnPaginaSiguiente");
+
+const paginaActualElemento =
+    document.getElementById("paginaActual");
+
+const informacionPaginacion =
+    document.getElementById("informacionPaginacion");
+
 const modalProfesor =
     new bootstrap.Modal(
         document.getElementById("modalProfesor")
     );
 
+
+// ============================================================
+// VARIABLES DEL MÓDULO
+// ============================================================
+
 let idProfesorEditar = null;
+
+let listaProfesores = [];
+
+let paginaActual = 1;
+
+let registrosPorPagina = 10;
 
 
 // ============================================================
@@ -131,7 +163,9 @@ async function cargarProfesores() {
 
             }
 
-            mostrarProfesores(profesores);
+            listaProfesores = profesores;
+
+            mostrarProfesores();
 
         }
         else if (response.status === 401) {
@@ -178,88 +212,204 @@ async function cargarProfesores() {
 
 
 // ============================================================
-// MOSTRAR PROFESORES
+// FILTRAR PROFESORES
 // ============================================================
 
-function mostrarProfesores(profesores) {
+function obtenerProfesoresFiltrados() {
+
+    const busqueda =
+        buscarProfesor.value.trim().toLowerCase();
+
+    return listaProfesores.filter(function (profesor) {
+
+        const nombres =
+            String(profesor.nombres ?? "").toLowerCase();
+
+        const apellidos =
+            String(profesor.apellidos ?? "").toLowerCase();
+
+        const nombreCompleto =
+            `${nombres} ${apellidos}`;
+
+        return nombreCompleto.includes(busqueda);
+
+    });
+
+}
+
+
+// ============================================================
+// MOSTRAR PROFESORES CON BÚSQUEDA Y PAGINACIÓN
+// ============================================================
+
+function mostrarProfesores() {
 
     tablaProfesores.innerHTML = "";
 
-    if (profesores.length === 0) {
+    const profesoresFiltrados =
+        obtenerProfesoresFiltrados();
+
+    const totalRegistros =
+        profesoresFiltrados.length;
+
+    const totalPaginas =
+        Math.max(
+            1,
+            Math.ceil(totalRegistros / registrosPorPagina)
+        );
+
+
+    // Evitar permanecer en una página que ya no existe.
+
+    if (paginaActual > totalPaginas) {
+
+        paginaActual = totalPaginas;
+
+    }
+
+
+    const indiceInicial =
+        (paginaActual - 1) * registrosPorPagina;
+
+    const indiceFinal =
+        indiceInicial + registrosPorPagina;
+
+    const profesoresPagina =
+        profesoresFiltrados.slice(
+            indiceInicial,
+            indiceFinal
+        );
+
+
+    // ========================================================
+    // MOSTRAR MENSAJE CUANDO NO HAY RESULTADOS
+    // ========================================================
+
+    if (totalRegistros === 0) {
+
+        const texto =
+            buscarProfesor.value.trim()
+                ? "No se encontraron profesores con ese nombre o apellido."
+                : "No hay profesores registrados.";
 
         tablaProfesores.innerHTML = `
             <tr>
                 <td colspan="7" class="text-center py-4">
-                    No hay profesores registrados.
+                    ${escaparHTML(texto)}
                 </td>
             </tr>
         `;
 
-        return;
+    }
+    else {
+
+        profesoresPagina.forEach(function (profesor) {
+
+            const fila = document.createElement("tr");
+
+            const estadoActivo =
+                String(profesor.activo) === "1";
+
+            const estadoHTML = estadoActivo
+                ? `<span class="badge text-bg-success">Activo</span>`
+                : `<span class="badge text-bg-secondary">Inactivo</span>`;
+
+            fila.innerHTML = `
+                <td>${escaparHTML(profesor.idProfesor)}</td>
+
+                <td>
+                    ${escaparHTML(profesor.nombres)}
+                    ${escaparHTML(profesor.apellidos)}
+                </td>
+
+                <td>${escaparHTML(profesor.cedula)}</td>
+
+                <td>${escaparHTML(profesor.especialidad)}</td>
+
+                <td>${escaparHTML(profesor.nombreUsuario)}</td>
+
+                <td>${estadoHTML}</td>
+
+                <td class="text-nowrap">
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-primary btn-editar"
+                        data-id="${Number(profesor.idProfesor)}"
+                        title="Editar profesor">
+
+                        <i class="bi bi-pencil-square"></i>
+                        Editar
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="btn btn-sm btn-danger btn-eliminar"
+                        data-id="${Number(profesor.idProfesor)}"
+                        title="Eliminar profesor">
+
+                        <i class="bi bi-trash"></i>
+                        Eliminar
+
+                    </button>
+
+                </td>
+            `;
+
+            tablaProfesores.appendChild(fila);
+
+        });
 
     }
 
-    profesores.forEach(function (profesor) {
 
-        const fila = document.createElement("tr");
+    // ========================================================
+    // ACTUALIZAR INFORMACIÓN DE PAGINACIÓN
+    // ========================================================
 
-        const estadoActivo =
-            String(profesor.activo) === "1";
+    const desde =
+        totalRegistros === 0
+            ? 0
+            : indiceInicial + 1;
 
-        const estadoHTML = estadoActivo
-            ? `<span class="badge text-bg-success">Activo</span>`
-            : `<span class="badge text-bg-secondary">Inactivo</span>`;
+    const hasta =
+        Math.min(
+            indiceFinal,
+            totalRegistros
+        );
 
-        fila.innerHTML = `
-            <td>${escaparHTML(profesor.idProfesor)}</td>
+    informacionPaginacion.textContent =
+        `Mostrando ${desde} a ${hasta} de ${totalRegistros} registros`;
 
-            <td>
-                ${escaparHTML(profesor.nombres)}
-                ${escaparHTML(profesor.apellidos)}
-            </td>
-
-            <td>${escaparHTML(profesor.cedula)}</td>
-
-            <td>${escaparHTML(profesor.especialidad)}</td>
-
-            <td>${escaparHTML(profesor.nombreUsuario)}</td>
-
-            <td>${estadoHTML}</td>
-
-            <td class="text-nowrap">
-
-                <button
-                    type="button"
-                    class="btn btn-sm btn-primary btn-editar"
-                    data-id="${Number(profesor.idProfesor)}"
-                    title="Editar profesor">
-
-                    <i class="bi bi-pencil-square"></i>
-                    Editar
-
-                </button>
-
-                <button
-                    type="button"
-                    class="btn btn-sm btn-danger btn-eliminar"
-                    data-id="${Number(profesor.idProfesor)}"
-                    title="Eliminar profesor">
-
-                    <i class="bi bi-trash"></i>
-                    Eliminar
-
-                </button>
-
-            </td>
-        `;
-
-        tablaProfesores.appendChild(fila);
-
-    });
+    paginaActualElemento.textContent =
+        `Página ${paginaActual} de ${totalPaginas}`;
 
 
     // ========================================================
-    // EVENTOS DE LOS BOTONES
+    // HABILITAR / DESHABILITAR BOTONES
+    // ========================================================
+
+    btnPaginaAnterior.disabled =
+        paginaActual <= 1;
+
+    btnPaginaSiguiente.disabled =
+        paginaActual >= totalPaginas;
+
+
+    btnPaginaAnterior.parentElement.classList.toggle(
+        "disabled",
+        paginaActual <= 1
+    );
+
+    btnPaginaSiguiente.parentElement.classList.toggle(
+        "disabled",
+        paginaActual >= totalPaginas
+    );
+
+
+    // ========================================================
+    // EVENTOS DE LOS BOTONES DE LA TABLA
     // ========================================================
 
     document.querySelectorAll(".btn-editar").forEach(
@@ -300,6 +450,92 @@ function mostrarProfesores(profesores) {
     );
 
 }
+
+
+// ============================================================
+// EVENTO DEL BUSCADOR
+// ============================================================
+
+buscarProfesor.addEventListener(
+    "input",
+    function () {
+
+        paginaActual = 1;
+
+        mostrarProfesores();
+
+    }
+);
+
+
+// ============================================================
+// EVENTO DEL TAMAÑO DE PÁGINA
+// ============================================================
+
+cantidadPorPagina.addEventListener(
+    "change",
+    function () {
+
+        registrosPorPagina =
+            Number(this.value);
+
+        paginaActual = 1;
+
+        mostrarProfesores();
+
+    }
+);
+
+
+// ============================================================
+// BOTÓN PÁGINA ANTERIOR
+// ============================================================
+
+btnPaginaAnterior.addEventListener(
+    "click",
+    function () {
+
+        if (paginaActual > 1) {
+
+            paginaActual--;
+
+            mostrarProfesores();
+
+        }
+
+    }
+);
+
+
+// ============================================================
+// BOTÓN PÁGINA SIGUIENTE
+// ============================================================
+
+btnPaginaSiguiente.addEventListener(
+    "click",
+    function () {
+
+        const profesoresFiltrados =
+            obtenerProfesoresFiltrados();
+
+        const totalPaginas =
+            Math.max(
+                1,
+                Math.ceil(
+                    profesoresFiltrados.length / registrosPorPagina
+                )
+            );
+
+        if (paginaActual < totalPaginas) {
+
+            paginaActual++;
+
+            mostrarProfesores();
+
+        }
+
+    }
+);
 
 
 // ============================================================
@@ -655,6 +891,11 @@ formProfesor.addEventListener(
                     "success"
                 );
 
+                // Después de guardar, volver a la primera página
+                // para que el usuario vea el listado actualizado.
+
+                paginaActual = 1;
+
                 await cargarProfesores();
 
             }
@@ -756,6 +997,9 @@ async function eliminarProfesor(idProfesor) {
                 "Profesor eliminado correctamente.",
                 "success"
             );
+
+            // La función mostrarProfesores ajustará la página
+            // si el último registro de esa página fue eliminado.
 
             await cargarProfesores();
 
@@ -931,15 +1175,3 @@ function cerrarSesion() {
     window.location.href = "/pages/login.html";
 
 }
-
-
-// ============================================================
-// BOTÓN CERRAR SESIÓN
-// ============================================================
-
-document.getElementById("btnCerrarSesion").addEventListener("click", function () {
-
-            cerrarSesion();
-
-        }
-    );

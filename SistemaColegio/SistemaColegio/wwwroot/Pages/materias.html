@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -32,13 +33,10 @@
                       class="text-white me-3">
                 </span>
 
-                <button id="btnCerrarSesion"
-                        class="btn btn-light">
-
-                    <i class="bi bi-box-arrow-right"></i>
-                    Cerrar Sesión
-
-                </button>
+                <a href="/pages/index.html" class="btn btn-light">
+                    <i class="bi bi-arrow-left"></i>
+                    Atrás
+                </a>
 
             </div>
 
@@ -127,9 +125,7 @@
     </main>
 
 
-    <!-- ========================================
-         MODAL NUEVA / EDITAR MATERIA
-    ========================================= -->
+    <!-- MODAL NUEVA / EDITAR MATERIA -->
 
     <div class="modal fade"
          id="modalMateria"
@@ -168,12 +164,9 @@
 
                     <div class="modal-body">
 
-                        <!-- ID PARA EDICIÓN -->
-
                         <input type="hidden"
                                id="idMateria"
                                name="idMateria">
-
 
                         <!-- NOMBRE -->
 
